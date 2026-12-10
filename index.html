@@ -427,12 +427,42 @@
     import * as THREE from "https://unpkg.com/three@0.160.0/build/three.module.js";
 
     const REALMS = [
-      { name: "Phàm Nhân", reqXp: 100, hp: 120, mp: 60, atk: 16, def: 4, spd: 18 },
-      { name: "Luyện Khí Kỳ", reqXp: 240, hp: 220, mp: 110, atk: 30, def: 9, spd: 21 },
-      { name: "Trúc Cơ Kỳ", reqXp: 500, hp: 380, mp: 180, atk: 54, def: 18, spd: 24 },
-      { name: "Kim Đan Kỳ", reqXp: 950, hp: 650, mp: 300, atk: 92, def: 32, spd: 27 },
-      { name: "Nguyên Anh Kỳ", reqXp: 1800, hp: 1100, mp: 500, atk: 155, def: 55, spd: 31 },
-      { name: "Hóa Thần Đại Năng", reqXp: 999999, hp: 1900, mp: 900, atk: 260, def: 95, spd: 36 }
+      {
+        name: "Phàm Nhân",
+        reqXp: 100,
+        hp: 120, mp: 60, atk: 16, def: 4, spd: 18,
+        robe: 0xd8dee9, emissive: 0x2b2d42, aura: 0x90e0ef, sword: 0xadb5bd, scale: 1.0, halo: false, crown: false
+      },
+      {
+        name: "Luyện Khí Kỳ",
+        reqXp: 240,
+        hp: 220, mp: 110, atk: 30, def: 9, spd: 21,
+        robe: 0x74c0fc, emissive: 0x1864ab, aura: 0x66d9e8, sword: 0x66d9e8, scale: 1.04, halo: false, crown: false
+      },
+      {
+        name: "Trúc Cơ Kỳ",
+        reqXp: 500,
+        hp: 380, mp: 180, atk: 54, def: 18, spd: 24,
+        robe: 0x63e6be, emissive: 0x0b7285, aura: 0x38d9a9, sword: 0x38d9a9, scale: 1.08, halo: true, crown: false
+      },
+      {
+        name: "Kim Đan Kỳ",
+        reqXp: 950,
+        hp: 650, mp: 300, atk: 92, def: 32, spd: 27,
+        robe: 0xfff9db, emissive: 0xe67700, aura: 0xffd43b, sword: 0xffd43b, scale: 1.12, halo: true, crown: true
+      },
+      {
+        name: "Nguyên Anh Kỳ",
+        reqXp: 1800,
+        hp: 1100, mp: 500, atk: 155, def: 55, spd: 31,
+        robe: 0xf3d9fa, emissive: 0x862e9c, aura: 0xd0bfff, sword: 0xe599f7, scale: 1.16, halo: true, crown: true
+      },
+      {
+        name: "Hóa Thần Đại Năng",
+        reqXp: 999999,
+        hp: 1900, mp: 900, atk: 260, def: 95, spd: 36,
+        robe: 0xffec99, emissive: 0xd9480f, aura: 0xffa94d, sword: 0xfff3bf, scale: 1.22, halo: true, crown: true
+      }
     ];
 
     const ZONES = [
@@ -651,33 +681,80 @@
     giantSword.position.set(75, getTerrainHeight(75, -55) + 12, -55);
     scene.add(giantSword);
 
-    // Player group
+    // --- PLAYER 3D APPEARANCE BY REALM ---
     const playerGroup = new THREE.Group();
-    const robeMesh = new THREE.Mesh(
-      new THREE.ConeGeometry(0.85, 2.2, 10),
-      new THREE.MeshStandardMaterial({ color: 0xe7f5ff, emissive: 0x1864ab, emissiveIntensity: 0.25 })
-    );
-    robeMesh.position.y = 1.1;
+    const bodyRig = new THREE.Group();
+    playerGroup.add(bodyRig);
+
+    const robeMat = new THREE.MeshStandardMaterial({
+      color: 0xd8dee9,
+      emissive: 0x2b2d42,
+      emissiveIntensity: 0.25,
+      roughness: 0.5
+    });
+    const robeMesh = new THREE.Mesh(new THREE.ConeGeometry(0.88, 2.1, 12), robeMat);
+    robeMesh.position.y = 1.05;
     robeMesh.castShadow = true;
-    playerGroup.add(robeMesh);
+    bodyRig.add(robeMesh);
+
+    const shoulderCape = new THREE.Mesh(
+      new THREE.TorusGeometry(0.66, 0.14, 8, 18),
+      new THREE.MeshStandardMaterial({ color: 0xffd43b, metalness: 0.4, roughness: 0.3 })
+    );
+    shoulderCape.rotation.x = Math.PI / 2;
+    shoulderCape.position.y = 1.92;
+    bodyRig.add(shoulderCape);
 
     const headMesh = new THREE.Mesh(
-      new THREE.SphereGeometry(0.42, 14, 14),
+      new THREE.SphereGeometry(0.42, 16, 16),
       new THREE.MeshStandardMaterial({ color: 0xffe8cc })
     );
-    headMesh.position.y = 2.45;
-    playerGroup.add(headMesh);
+    headMesh.position.y = 2.42;
+    bodyRig.add(headMesh);
 
-    const flyingSword = new THREE.Mesh(
-      new THREE.BoxGeometry(0.35, 0.08, 2.4),
-      new THREE.MeshStandardMaterial({ color: 0x99e9f2, emissive: 0x22b8cf, emissiveIntensity: 0.9 })
+    const hairBun = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.14, 0.2, 0.45, 10),
+      new THREE.MeshStandardMaterial({ color: 0x1b1d24 })
     );
+    hairBun.position.set(0, 2.88, -0.05);
+    bodyRig.add(hairBun);
+
+    const crownMesh = new THREE.Mesh(
+      new THREE.ConeGeometry(0.28, 0.52, 6),
+      new THREE.MeshStandardMaterial({ color: 0xffd43b, emissive: 0xf59f00, emissiveIntensity: 0.5, metalness: 0.6 })
+    );
+    crownMesh.position.set(0, 3.05, 0.02);
+    crownMesh.visible = false;
+    bodyRig.add(crownMesh);
+
+    const auraRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.85, 1.12, 28),
+      new THREE.MeshBasicMaterial({ color: 0x38d9a9, side: THREE.DoubleSide, transparent: true, opacity: 0.55 })
+    );
+    auraRing.position.set(0, 2.1, -0.52);
+    auraRing.visible = false;
+    bodyRig.add(auraRing);
+
+    const backSword = new THREE.Mesh(
+      new THREE.BoxGeometry(0.14, 1.9, 0.05),
+      new THREE.MeshStandardMaterial({ color: 0x99e9f2, emissive: 0x22b8cf, emissiveIntensity: 0.7 })
+    );
+    backSword.position.set(0, 1.85, -0.45);
+    backSword.rotation.z = -0.35;
+    bodyRig.add(backSword);
+
+    const flyingSwordMat = new THREE.MeshStandardMaterial({
+      color: 0x99e9f2,
+      emissive: 0x22b8cf,
+      emissiveIntensity: 0.9
+    });
+    const flyingSword = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.09, 2.7), flyingSwordMat);
     flyingSword.position.y = 0.05;
     flyingSword.visible = false;
     playerGroup.add(flyingSword);
 
     const shieldMesh = new THREE.Mesh(
-      new THREE.SphereGeometry(1.85, 20, 20),
+      new THREE.SphereGeometry(1.9, 20, 20),
       new THREE.MeshBasicMaterial({ color: 0xffd43b, transparent: true, opacity: 0.24, wireframe: true })
     );
     shieldMesh.position.y = 1.4;
@@ -685,6 +762,25 @@
     playerGroup.add(shieldMesh);
 
     scene.add(playerGroup);
+
+    function applyRealmAppearance() {
+      const r = getRealm();
+      bodyRig.scale.setScalar(r.scale);
+      robeMat.color.setHex(r.robe);
+      robeMat.emissive.setHex(r.emissive);
+      robeMat.emissiveIntensity = 0.25 + state.realmIdx * 0.12;
+
+      backSword.material.color.setHex(r.sword);
+      backSword.material.emissive.setHex(r.aura);
+      flyingSwordMat.color.setHex(r.sword);
+      flyingSwordMat.emissive.setHex(r.aura);
+
+      auraRing.visible = r.halo;
+      auraRing.material.color.setHex(r.aura);
+      crownMesh.visible = r.crown;
+      shoulderCape.visible = state.realmIdx >= 1;
+      shoulderCape.material.color.setHex(r.aura);
+    }
 
     // Aim target ring indicator on ground / world
     const aimRing = new THREE.Mesh(
@@ -700,28 +796,114 @@
     const particles = [];
 
     const ENEMY_TYPES = [
-      { name: "Dã Lang Yêu", color: 0xe03131, hp: 65, atk: 10, xp: 32, stones: 12 },
-      { name: "Hỏa Linh Thú", color: 0xf76707, hp: 110, atk: 18, xp: 58, stones: 20 },
-      { name: "Cổ Mộ Khôi Lỗi", color: 0x845ef7, hp: 175, atk: 28, xp: 95, stones: 34 }
+      { name: "Dã Lang Yêu", color: 0x343a40, accent: 0xff4d4d, hp: 65, atk: 10, xp: 32, stones: 12 },
+      { name: "Hỏa Linh Thú", color: 0xd9480f, accent: 0xffd43b, hp: 110, atk: 18, xp: 58, stones: 20 },
+      { name: "Cổ Mộ Khôi Lỗi", color: 0x5c5f66, accent: 0xb197fc, hp: 175, atk: 28, xp: 95, stones: 34 }
     ];
+
+    function buildEnemyMesh(typeIdx, t) {
+      const group = new THREE.Group();
+      const hitTargets = [];
+
+      if (typeIdx === 0) {
+        // Dã Lang Yêu: thân dài, đầu sói, tai nhọn, đuôi sói
+        const body = new THREE.Mesh(
+          new THREE.BoxGeometry(0.95, 0.85, 1.7),
+          new THREE.MeshStandardMaterial({ color: t.color, roughness: 0.75 })
+        );
+        body.position.set(0, 0.95, 0);
+        group.add(body);
+        hitTargets.push(body);
+
+        const head = new THREE.Mesh(
+          new THREE.BoxGeometry(0.72, 0.68, 0.85),
+          new THREE.MeshStandardMaterial({ color: t.color, emissive: t.accent, emissiveIntensity: 0.15 })
+        );
+        head.position.set(0, 1.45, 0.95);
+        group.add(head);
+        hitTargets.push(head);
+
+        [-0.24, 0.24].forEach((ex) => {
+          const ear = new THREE.Mesh(
+            new THREE.ConeGeometry(0.14, 0.42, 4),
+            new THREE.MeshStandardMaterial({ color: t.accent })
+          );
+          ear.position.set(ex, 1.95, 0.9);
+          group.add(ear);
+        });
+
+        const tail = new THREE.Mesh(
+          new THREE.ConeGeometry(0.24, 1.1, 6),
+          new THREE.MeshStandardMaterial({ color: t.color, emissive: t.accent, emissiveIntensity: 0.25 })
+        );
+        tail.position.set(0, 1.25, -1.15);
+        tail.rotation.x = -0.65;
+        group.add(tail);
+      } else if (typeIdx === 1) {
+        // Hỏa Linh Thú: mãnh thú hỏa diễm có vầng lửa xoay
+        const core = new THREE.Mesh(
+          new THREE.DodecahedronGeometry(1.05, 0),
+          new THREE.MeshStandardMaterial({ color: t.color, emissive: 0xf76707, emissiveIntensity: 0.65 })
+        );
+        core.position.set(0, 1.2, 0);
+        group.add(core);
+        hitTargets.push(core);
+
+        const horn = new THREE.Mesh(
+          new THREE.ConeGeometry(0.26, 0.9, 5),
+          new THREE.MeshBasicMaterial({ color: t.accent })
+        );
+        horn.position.set(0, 2.35, 0.35);
+        horn.rotation.x = 0.35;
+        group.add(horn);
+
+        const fireRing = new THREE.Mesh(
+          new THREE.TorusGeometry(1.35, 0.09, 8, 20),
+          new THREE.MeshBasicMaterial({ color: t.accent })
+        );
+        fireRing.position.set(0, 1.3, 0);
+        group.add(fireRing);
+        group.userData.spinRing = fireRing;
+      } else {
+        // Cổ Mộ Khôi Lỗi: người đá khổng lồ với lõi tím phát sáng
+        const torso = new THREE.Mesh(
+          new THREE.BoxGeometry(1.75, 1.65, 1.15),
+          new THREE.MeshStandardMaterial({ color: t.color, roughness: 0.9 })
+        );
+        torso.position.set(0, 1.55, 0);
+        group.add(torso);
+        hitTargets.push(torso);
+
+        const stoneHead = new THREE.Mesh(
+          new THREE.BoxGeometry(0.85, 0.85, 0.85),
+          new THREE.MeshStandardMaterial({ color: t.color, emissive: t.accent, emissiveIntensity: 0.35 })
+        );
+        stoneHead.position.set(0, 2.75, 0.1);
+        group.add(stoneHead);
+        hitTargets.push(stoneHead);
+
+        const runeCore = new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.45, 0),
+          new THREE.MeshBasicMaterial({ color: t.accent })
+        );
+        runeCore.position.set(0, 1.65, 0.62);
+        group.add(runeCore);
+      }
+
+      return { group, hitTargets };
+    }
 
     function spawnEnemy(typeIdx, x, z) {
       const t = ENEMY_TYPES[typeIdx];
-      const group = new THREE.Group();
-      const body = new THREE.Mesh(
-        new THREE.DodecahedronGeometry(1.15, 0),
-        new THREE.MeshStandardMaterial({ color: t.color, emissive: t.color, emissiveIntensity: 0.25 })
-      );
-      body.position.y = 1.2;
-      group.add(body);
-
+      const { group, hitTargets } = buildEnemyMesh(typeIdx, t);
       const y = getTerrainHeight(x, z);
       group.position.set(x, y, z);
       scene.add(group);
 
       enemies.push({
         group,
-        body,
+        hitTargets,
+        typeIdx,
         name: t.name,
         hp: t.hp,
         maxHp: t.hp,
@@ -760,6 +942,7 @@
 
     loadSave();
     initWorldEntities();
+    applyRealmAppearance();
 
     const startStats = getStats();
     state.hp = Math.min(state.hp || startStats.maxHp, startStats.maxHp);
@@ -783,8 +966,7 @@
 
       const spawnOrigin = playerGroup.position.clone().add(new THREE.Vector3(0, 1.5, 0));
 
-      // Check direct hit against active enemies first for snappy aiming
-      const enemyMeshes = enemies.filter((e) => e.hp > 0).map((e) => e.body);
+      const enemyMeshes = enemies.filter((e) => e.hp > 0).flatMap((e) => e.hitTargets);
       const enemyHits = raycaster.intersectObjects(enemyMeshes, false);
       if (enemyHits.length > 0) {
         const targetPoint = enemyHits[0].point.clone();
@@ -792,7 +974,6 @@
         return { origin: spawnOrigin, dir, targetPoint };
       }
 
-      // Check intersection with terrain
       const groundHits = raycaster.intersectObject(groundMesh, false);
       if (groundHits.length > 0 && groundHits[0].distance < 110) {
         const targetPoint = groundHits[0].point.clone();
@@ -801,7 +982,6 @@
         return { origin: spawnOrigin, dir, targetPoint };
       }
 
-      // Fallback to a point 45m along the camera mouse ray (great when flying/looking into sky)
       const farPoint = raycaster.ray.origin.clone().addScaledVector(raycaster.ray.direction, 45);
       const dir = farPoint.clone().sub(spawnOrigin).normalize();
       return { origin: spawnOrigin, dir, targetPoint: farPoint };
@@ -903,6 +1083,7 @@
 
       state.xp -= req;
       state.realmIdx += 1;
+      applyRealmAppearance();
       const st = getStats();
       state.hp = st.maxHp;
       state.mp = st.maxMp;
@@ -924,13 +1105,14 @@
         });
       }
 
-      addLog(`⚡ LÔI KIẾP TÁN ĐI! Đột phá thành công lên cảnh giới 【${getRealm().name}】!`);
+      addLog(`⚡ LÔI KIẾP TÁN ĐI! Đột phá thành công lên cảnh giới 【${getRealm().name}】, tiên bào biến đổi!`);
       spawnFloatText(playerGroup.position.clone().add(new THREE.Vector3(0, 3.5, 0)), `ĐỘ PHÁ: ${getRealm().name}!`, "#ffd43b");
     }
 
     function castSkill(idx) {
       if (state.cooldowns[idx] > 0) return;
       const st = getStats();
+      const realmStyle = getRealm();
       const costs = [8, 18, 22, 36];
       const cds = [0.45, 2.2, 6.5, 5.0];
 
@@ -943,23 +1125,20 @@
       state.cooldowns[idx] = cds[idx];
       state.meditating = false;
 
-      // Get aim direction from mouse / crosshair
       const aim = getMouseAimData();
       const aimDir = aim.dir;
       playerGroup.rotation.y = Math.atan2(aimDir.x, aimDir.z);
 
       if (idx === 0) {
-        // Kiếm khí bay chuẩn theo hướng chuột 3D
         const mesh = new THREE.Mesh(
-          new THREE.BoxGeometry(0.42, 0.22, 1.5),
-          new THREE.MeshBasicMaterial({ color: 0x66d9e8 })
+          new THREE.BoxGeometry(0.45, 0.24, 1.6),
+          new THREE.MeshBasicMaterial({ color: realmStyle.aura })
         );
         mesh.position.copy(aim.origin);
         mesh.lookAt(aim.origin.clone().add(aimDir));
         scene.add(mesh);
         projectiles.push({ mesh, vel: aimDir.clone().multiplyScalar(42), dmg: st.atk, radius: 2.2, life: 1.2 });
       } else if (idx === 1) {
-        // Chấn hỏa giáng xuống điểm chuột đang ngắm (giới hạn tầm 28m)
         const flatVec = aim.targetPoint.clone().sub(playerGroup.position);
         if (flatVec.length() > 28) {
           flatVec.normalize().multiplyScalar(28);
@@ -981,18 +1160,16 @@
           }
         });
       } else if (idx === 2) {
-        // Hộ thể
         state.shieldTimer = 6.0;
         shieldMesh.visible = true;
         addLog("🛡️ Kích hoạt Kim Quang Hộ Thể, giảm sát thương nhận vào trong 6 giây!");
       } else if (idx === 3) {
-        // Vạn kiếm tỏa hình quạt theo hướng chuột
         const upAxis = new THREE.Vector3(0, 1, 0);
         for (let i = -2; i <= 2; i++) {
           const dir = aimDir.clone().applyAxisAngle(upAxis, i * 0.16).normalize();
           const sword = new THREE.Mesh(
             new THREE.ConeGeometry(0.25, 1.8, 5),
-            new THREE.MeshBasicMaterial({ color: 0xffd43b })
+            new THREE.MeshBasicMaterial({ color: realmStyle.sword })
           );
           sword.rotation.x = Math.PI / 2;
           const wrap = new THREE.Group();
@@ -1263,6 +1440,7 @@
       lastTime = now;
 
       giantSword.rotation.y += dt * 0.6;
+      if (auraRing.visible) auraRing.rotation.z += dt * 1.4;
 
       for (let i = 0; i < 4; i++) {
         if (state.cooldowns[i] > 0) state.cooldowns[i] = Math.max(0, state.cooldowns[i] - dt);
@@ -1280,12 +1458,11 @@
         gainXp(dt * 14);
         state.hp = Math.min(st.maxHp, state.hp + dt * 6);
         state.mp = Math.min(st.maxMp, state.mp + dt * 10);
-        robeMesh.position.y = 1.25 + Math.sin(now * 0.005) * 0.14;
+        bodyRig.position.y = 0.16 + Math.sin(now * 0.005) * 0.14;
       } else {
-        robeMesh.position.y = 1.1;
+        bodyRig.position.y = 0;
       }
 
-      // Movement along camera yaw
       const forward = new THREE.Vector3(-Math.sin(camYaw), 0, -Math.cos(camYaw));
       const right = new THREE.Vector3(Math.cos(camYaw), 0, -Math.sin(camYaw));
       const moveDir = new THREE.Vector3();
@@ -1318,7 +1495,6 @@
         playerGroup.position.y = groundY;
       }
 
-      // Third-person camera with terrain guard
       const shoulder = new THREE.Vector3(Math.cos(camYaw) * 0.75, 2.25, -Math.sin(camYaw) * 0.75);
       const lookTarget = playerGroup.position.clone().add(shoulder);
       const horizDist = Math.cos(camPitch) * camDist;
@@ -1335,13 +1511,11 @@
       camera.position.lerp(camPos, Math.min(1, dt * 18));
       camera.lookAt(lookTarget);
 
-      // Update ground aim indicator ring to show exact mouse target
       const aimPreview = getMouseAimData();
       const ringY = getTerrainHeight(aimPreview.targetPoint.x, aimPreview.targetPoint.z) + 0.12;
       aimRing.position.set(aimPreview.targetPoint.x, ringY, aimPreview.targetPoint.z);
       aimRing.rotation.z += dt * 1.8;
 
-      // Projectiles
       for (let i = projectiles.length - 1; i >= 0; i--) {
         const p = projectiles[i];
         p.life -= dt;
@@ -1362,9 +1536,9 @@
         }
       }
 
-      // Enemies AI
       enemies.forEach((en) => {
         if (en.hp <= 0) return;
+        if (en.group.userData.spinRing) en.group.userData.spinRing.rotation.z += dt * 3.5;
         en.attackCd = Math.max(0, en.attackCd - dt);
         const dist = en.group.position.distanceTo(playerGroup.position);
 
@@ -1391,7 +1565,6 @@
         }
       });
 
-      // Herbs respawn
       herbs.forEach((h) => {
         if (!h.active) {
           h.respawn -= dt;
@@ -1404,7 +1577,6 @@
         }
       });
 
-      // Particles
       for (let i = particles.length - 1; i >= 0; i--) {
         const pt = particles[i];
         pt.life -= dt;
