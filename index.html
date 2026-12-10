@@ -7,7 +7,7 @@
   <style>
     * { box-sizing: border-box; user-select: none; margin: 0; padding: 0; }
     body {
-      background: #070a12;
+      background: #0b1220;
       color: #f4ebd9;
       font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       overflow: hidden;
@@ -24,9 +24,9 @@
     canvas { display: block; width: 100%; height: 100%; }
 
     .panel {
-      background: rgba(12, 16, 28, 0.82);
-      border: 1px solid rgba(212, 175, 55, 0.36);
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55), inset 0 0 18px rgba(212, 175, 55, 0.08);
+      background: rgba(14, 20, 36, 0.84);
+      border: 1px solid rgba(212, 175, 55, 0.42);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5), inset 0 0 18px rgba(212, 175, 55, 0.08);
       backdrop-filter: blur(8px);
       border-radius: 12px;
       pointer-events: auto;
@@ -117,6 +117,34 @@
     @keyframes pulseGlow {
       from { box-shadow: 0 0 6px rgba(255, 212, 59, 0.25); }
       to { box-shadow: 0 0 16px rgba(255, 212, 59, 0.7); }
+    }
+
+    #target-card {
+      position: fixed;
+      top: 56px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 7px 14px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #ffd43b;
+      z-index: 15;
+      display: none;
+      align-items: center;
+      gap: 10px;
+    }
+    .target-hp-mini {
+      width: 90px;
+      height: 7px;
+      background: rgba(255,255,255,0.14);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .target-hp-fill {
+      height: 100%;
+      background: #ff6b6b;
+      width: 100%;
     }
 
     #hud-top-right {
@@ -328,7 +356,13 @@
   <div id="floating-layer"></div>
 
   <div id="help-tip" class="panel">
-    WASD Di chuyển • Chuột ngắm & xoay góc nhìn • Click/1-4 Tung chiêu theo chuột • F/Space x2 Ngự Kiếm • Z Thiền • X Độ Kiếp
+    WASD Di chuyển • Chuột ngắm & xoay góc nhìn • Click/1-4 Tung chiêu • F/Space x2 Ngự Kiếm • Z Thiền • X Độ Kiếp
+  </div>
+
+  <div id="target-card" class="panel">
+    <span id="target-name">Yêu Thú</span>
+    <div class="target-hp-mini"><div class="target-hp-fill" id="target-hp-bar"></div></div>
+    <span id="target-hp-txt">0/0</span>
   </div>
 
   <div id="hud-top-left" class="panel">
@@ -431,37 +465,37 @@
         name: "Phàm Nhân",
         reqXp: 100,
         hp: 120, mp: 60, atk: 16, def: 4, spd: 18,
-        robe: 0xe2dcd0, trim: 0x8d7b68, emissive: 0x2b2d42, aura: 0x90e0ef, sword: 0xb08968, scale: 1.0, halo: false, crown: false, orbit: false
+        robe: 0xf1f3f5, trim: 0xadb5bd, emissive: 0x364fc7, aura: 0x74c0fc, sword: 0xd0ebff, scale: 1.0, halo: false, crown: false, orbit: false
       },
       {
         name: "Luyện Khí Kỳ",
         reqXp: 240,
         hp: 220, mp: 110, atk: 30, def: 9, spd: 21,
-        robe: 0x74c0fc, trim: 0xd0ebff, emissive: 0x1864ab, aura: 0x66d9e8, sword: 0x66d9e8, scale: 1.04, halo: false, crown: false, orbit: false
+        robe: 0x4dabf7, trim: 0xe7f5ff, emissive: 0x1864ab, aura: 0x66d9e8, sword: 0x66d9e8, scale: 1.05, halo: false, crown: false, orbit: false
       },
       {
         name: "Trúc Cơ Kỳ",
         reqXp: 500,
         hp: 380, mp: 180, atk: 54, def: 18, spd: 24,
-        robe: 0x38d9a9, trim: 0xffd43b, emissive: 0x0b7285, aura: 0x63e6be, sword: 0x38d9a9, scale: 1.08, halo: true, crown: false, orbit: false
+        robe: 0x20c997, trim: 0xffe066, emissive: 0x087f5b, aura: 0x63e6be, sword: 0x38d9a9, scale: 1.1, halo: true, crown: false, orbit: false
       },
       {
         name: "Kim Đan Kỳ",
         reqXp: 950,
         hp: 650, mp: 300, atk: 92, def: 32, spd: 27,
-        robe: 0xfff9db, trim: 0xffd43b, emissive: 0xe67700, aura: 0xffd43b, sword: 0xffd43b, scale: 1.12, halo: true, crown: true, orbit: true
+        robe: 0xfff3bf, trim: 0xffd43b, emissive: 0xe67700, aura: 0xffd43b, sword: 0xffd43b, scale: 1.15, halo: true, crown: true, orbit: true
       },
       {
         name: "Nguyên Anh Kỳ",
         reqXp: 1800,
         hp: 1100, mp: 500, atk: 155, def: 55, spd: 31,
-        robe: 0xe599f7, trim: 0xffd43b, emissive: 0x862e9c, aura: 0xd0bfff, sword: 0xe599f7, scale: 1.16, halo: true, crown: true, orbit: true
+        robe: 0xe599f7, trim: 0xffd43b, emissive: 0x862e9c, aura: 0xd0bfff, sword: 0xe599f7, scale: 1.2, halo: true, crown: true, orbit: true
       },
       {
         name: "Hóa Thần Đại Năng",
         reqXp: 999999,
         hp: 1900, mp: 900, atk: 260, def: 95, spd: 36,
-        robe: 0xffec99, trim: 0xff922b, emissive: 0xd9480f, aura: 0xffa94d, sword: 0xfff3bf, scale: 1.22, halo: true, crown: true, orbit: true
+        robe: 0xffec99, trim: 0xff922b, emissive: 0xd9480f, aura: 0xffa94d, sword: 0xfff3bf, scale: 1.26, halo: true, crown: true, orbit: true
       }
     ];
 
@@ -591,8 +625,8 @@
     // --- THREE.JS WORLD ---
     const container = document.getElementById("game-container");
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0c1528);
-    scene.fog = new THREE.FogExp2(0x0c1528, 0.0042);
+    scene.background = new THREE.Color(0x13223b);
+    scene.fog = new THREE.FogExp2(0x13223b, 0.0032);
 
     const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.2, 500);
     const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -601,31 +635,31 @@
     renderer.shadowMap.enabled = true;
     container.appendChild(renderer.domElement);
 
-    const hemiLight = new THREE.HemisphereLight(0xa5d8ff, 0x1b263b, 1.2);
+    const hemiLight = new THREE.HemisphereLight(0xd0ebff, 0x2b3a55, 1.55);
     scene.add(hemiLight);
 
-    const dirLight = new THREE.DirectionalLight(0xfff3bf, 1.45);
-    dirLight.position.set(60, 110, 45);
+    const dirLight = new THREE.DirectionalLight(0xfff3bf, 1.85);
+    dirLight.position.set(55, 95, 50);
     dirLight.castShadow = true;
     scene.add(dirLight);
 
     function getTerrainHeight(x, z) {
       const distCenter = Math.hypot(x, z);
       if (distCenter < 26) return 0;
-      const h1 = Math.sin(x * 0.032) * Math.cos(z * 0.032) * 3.2;
-      const h2 = Math.sin((x + z) * 0.015) * 2.4;
-      const peakBoost = Math.max(0, (distCenter - 40) * 0.035);
-      return Math.max(-1.2, (h1 + h2) * 0.65 + peakBoost * Math.sin(x * 0.05) * Math.cos(z * 0.05));
+      const h1 = Math.sin(x * 0.032) * Math.cos(z * 0.032) * 3.0;
+      const h2 = Math.sin((x + z) * 0.015) * 2.2;
+      const peakBoost = Math.max(0, (distCenter - 40) * 0.032);
+      return Math.max(-1.0, (h1 + h2) * 0.6 + peakBoost * Math.sin(x * 0.05) * Math.cos(z * 0.05));
     }
 
     const groundGeo = new THREE.PlaneGeometry(340, 340, 110, 110);
     groundGeo.rotateX(-Math.PI / 2);
     const posAttr = groundGeo.attributes.position;
     const colors = [];
-    const cGrass = new THREE.Color(0x1f4d36);
-    const cFire = new THREE.Color(0x5c1d16);
-    const cGrave = new THREE.Color(0x2b2442);
-    const cTown = new THREE.Color(0x2d4a3e);
+    const cGrass = new THREE.Color(0x2b6e44);
+    const cFire = new THREE.Color(0x7a261b);
+    const cGrave = new THREE.Color(0x3b315e);
+    const cTown = new THREE.Color(0x3a6351);
 
     for (let i = 0; i < posAttr.count; i++) {
       const vx = posAttr.getX(i);
@@ -644,7 +678,7 @@
 
     const groundMat = new THREE.MeshStandardMaterial({
       vertexColors: true,
-      roughness: 0.85,
+      roughness: 0.82,
       metalness: 0.08
     });
     const groundMesh = new THREE.Mesh(groundGeo, groundMat);
@@ -660,7 +694,7 @@
 
       const trunk = new THREE.Mesh(
         new THREE.CylinderGeometry(0.25, 0.4, 2.4, 6),
-        new THREE.MeshStandardMaterial({ color: 0x4a2e1b })
+        new THREE.MeshStandardMaterial({ color: 0x5c3a21 })
       );
       trunk.position.set(tx, ty + 1.2, tz);
       scene.add(trunk);
@@ -668,7 +702,7 @@
       const isFire = Math.hypot(tx - 80, tz - 65) < 55;
       const crown = new THREE.Mesh(
         new THREE.ConeGeometry(isFire ? 1.5 : 2.1, isFire ? 3.8 : 4.6, 7),
-        new THREE.MeshStandardMaterial({ color: isFire ? 0xd9480f : 0x2f9e44 })
+        new THREE.MeshStandardMaterial({ color: isFire ? 0xe8590c : 0x37b24d })
       );
       crown.position.set(tx, ty + 3.8, tz);
       scene.add(crown);
@@ -676,7 +710,7 @@
 
     const giantSword = new THREE.Mesh(
       new THREE.ConeGeometry(1.4, 18, 4),
-      new THREE.MeshStandardMaterial({ color: 0x74c0fc, emissive: 0x1c7ed6, emissiveIntensity: 0.6 })
+      new THREE.MeshStandardMaterial({ color: 0x74c0fc, emissive: 0x1c7ed6, emissiveIntensity: 0.65 })
     );
     giantSword.rotation.x = Math.PI;
     giantSword.position.set(75, getTerrainHeight(75, -55) + 12, -55);
@@ -688,149 +722,154 @@
     playerGroup.add(bodyRig);
 
     const robeMat = new THREE.MeshStandardMaterial({
-      color: 0xe2dcd0,
-      emissive: 0x2b2d42,
+      color: 0xf1f3f5,
+      emissive: 0x364fc7,
       emissiveIntensity: 0.25,
-      roughness: 0.55
+      roughness: 0.5
     });
     const trimMat = new THREE.MeshStandardMaterial({
-      color: 0x8d7b68,
-      metalness: 0.35,
-      roughness: 0.35
+      color: 0xadb5bd,
+      metalness: 0.4,
+      roughness: 0.3
     });
     const skinMat = new THREE.MeshStandardMaterial({
       color: 0xffe8cc,
-      roughness: 0.6
+      roughness: 0.55
     });
     const bootMat = new THREE.MeshStandardMaterial({
       color: 0x2b2d42,
-      roughness: 0.7
+      roughness: 0.65
     });
 
-    // Left & Right Legs + Boots
-    const leftLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.92, 10), robeMat);
-    leftLeg.position.set(-0.22, 0.46, 0);
+    const leftLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.17, 0.94, 10), robeMat);
+    leftLeg.position.set(-0.23, 0.47, 0);
     leftLeg.castShadow = true;
     bodyRig.add(leftLeg);
 
-    const leftBoot = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.22, 0.36), bootMat);
-    leftBoot.position.set(0, -0.42, 0.05);
+    const leftBoot = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.22, 0.38), bootMat);
+    leftBoot.position.set(0, -0.43, 0.05);
     leftLeg.add(leftBoot);
 
-    const rightLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.92, 10), robeMat);
-    rightLeg.position.set(0.22, 0.46, 0);
+    const rightLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.17, 0.94, 10), robeMat);
+    rightLeg.position.set(0.23, 0.47, 0);
     rightLeg.castShadow = true;
     bodyRig.add(rightLeg);
 
-    const rightBoot = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.22, 0.36), bootMat);
-    rightBoot.position.set(0, -0.42, 0.05);
+    const rightBoot = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.22, 0.38), bootMat);
+    rightBoot.position.set(0, -0.43, 0.05);
     rightLeg.add(rightBoot);
 
-    // Tunic / Robe & Belt
-    const torsoMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.62, 1.25, 14), robeMat);
-    torsoMesh.position.y = 1.42;
+    const torsoMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.64, 1.28, 14), robeMat);
+    torsoMesh.position.y = 1.44;
     torsoMesh.castShadow = true;
     bodyRig.add(torsoMesh);
 
-    const beltMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.49, 0.52, 0.18, 14), trimMat);
-    beltMesh.position.y = 1.15;
+    const beltMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.54, 0.18, 14), trimMat);
+    beltMesh.position.y = 1.16;
     bodyRig.add(beltMesh);
 
-    // Left & Right Arms + Hands
-    const leftArm = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.18, 0.85, 10), robeMat);
-    leftArm.position.set(-0.58, 1.62, 0.06);
+    const leftArm = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.2, 0.88, 10), robeMat);
+    leftArm.position.set(-0.62, 1.64, 0.06);
     leftArm.castShadow = true;
     bodyRig.add(leftArm);
 
-    const leftHand = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 10), skinMat);
-    leftHand.position.set(0, -0.46, 0);
+    const leftHand = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 10), skinMat);
+    leftHand.position.set(0, -0.48, 0);
     leftArm.add(leftHand);
 
-    const rightArm = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.18, 0.85, 10), robeMat);
-    rightArm.position.set(0.58, 1.62, 0.06);
+    const rightArm = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.2, 0.88, 10), robeMat);
+    rightArm.position.set(0.62, 1.64, 0.06);
     rightArm.castShadow = true;
     bodyRig.add(rightArm);
 
-    const rightHand = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 10), skinMat);
-    rightHand.position.set(0, -0.46, 0);
+    const rightHand = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 10), skinMat);
+    rightHand.position.set(0, -0.48, 0);
     rightArm.add(rightHand);
 
-    // Shoulder guards
-    const shoulderCape = new THREE.Mesh(new THREE.TorusGeometry(0.58, 0.12, 8, 20), trimMat);
+    const shoulderCape = new THREE.Mesh(new THREE.TorusGeometry(0.6, 0.13, 8, 20), trimMat);
     shoulderCape.rotation.x = Math.PI / 2;
-    shoulderCape.position.y = 1.98;
+    shoulderCape.position.y = 2.0;
     bodyRig.add(shoulderCape);
 
-    // Head, Eyes, Mouth, Hair & Crown (+Z is forward)
-    const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.38, 16, 16), skinMat);
-    headMesh.position.y = 2.48;
+    const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.4, 16, 16), skinMat);
+    headMesh.position.y = 2.52;
     bodyRig.add(headMesh);
 
     const eyeMat = new THREE.MeshBasicMaterial({ color: 0x18191c });
-    const leftEye = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), eyeMat);
-    leftEye.position.set(-0.14, 2.52, 0.34);
+    const leftEye = new THREE.Mesh(new THREE.SphereGeometry(0.062, 8, 8), eyeMat);
+    leftEye.position.set(-0.15, 2.56, 0.36);
     bodyRig.add(leftEye);
 
-    const rightEye = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), eyeMat);
-    rightEye.position.set(0.14, 2.52, 0.34);
+    const rightEye = new THREE.Mesh(new THREE.SphereGeometry(0.062, 8, 8), eyeMat);
+    rightEye.position.set(0.15, 2.56, 0.36);
     bodyRig.add(rightEye);
 
-    const mouthMat = new THREE.MeshBasicMaterial({ color: 0x9b2226 });
-    const mouthMesh = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.045, 0.05), mouthMat);
-    mouthMesh.position.set(0, 2.34, 0.35);
+    const browMat = new THREE.MeshBasicMaterial({ color: 0x18191c });
+    const leftBrow = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.035, 0.04), browMat);
+    leftBrow.position.set(-0.15, 2.66, 0.37);
+    leftBrow.rotation.z = -0.15;
+    bodyRig.add(leftBrow);
+
+    const rightBrow = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.035, 0.04), browMat);
+    rightBrow.position.set(0.15, 2.66, 0.37);
+    rightBrow.rotation.z = 0.15;
+    bodyRig.add(rightBrow);
+
+    const mouthMat = new THREE.MeshBasicMaterial({ color: 0xc92a2a });
+    const mouthMesh = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.055, 0.06), mouthMat);
+    mouthMesh.position.set(0, 2.36, 0.37);
     bodyRig.add(mouthMesh);
 
     const hairBack = new THREE.Mesh(
-      new THREE.ConeGeometry(0.36, 0.85, 10),
+      new THREE.ConeGeometry(0.38, 0.88, 10),
       new THREE.MeshStandardMaterial({ color: 0x18191c })
     );
-    hairBack.position.set(0, 2.34, -0.25);
+    hairBack.position.set(0, 2.38, -0.26);
     hairBack.rotation.x = 0.22;
     bodyRig.add(hairBack);
 
     const hairBun = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.13, 0.18, 0.36, 10),
+      new THREE.CylinderGeometry(0.14, 0.19, 0.38, 10),
       new THREE.MeshStandardMaterial({ color: 0x18191c })
     );
-    hairBun.position.set(0, 2.92, -0.02);
+    hairBun.position.set(0, 2.98, -0.02);
     bodyRig.add(hairBun);
 
     const crownMesh = new THREE.Mesh(
-      new THREE.ConeGeometry(0.24, 0.46, 6),
-      new THREE.MeshStandardMaterial({ color: 0xffd43b, emissive: 0xf59f00, emissiveIntensity: 0.55, metalness: 0.65 })
+      new THREE.ConeGeometry(0.26, 0.48, 6),
+      new THREE.MeshStandardMaterial({ color: 0xffd43b, emissive: 0xf59f00, emissiveIntensity: 0.6, metalness: 0.65 })
     );
-    crownMesh.position.set(0, 3.06, 0.02);
+    crownMesh.position.set(0, 3.12, 0.02);
     crownMesh.visible = false;
     bodyRig.add(crownMesh);
 
-    // Realm Halo & Orbiting Spirit Orbs
     const auraRing = new THREE.Mesh(
-      new THREE.RingGeometry(0.88, 1.16, 32),
-      new THREE.MeshBasicMaterial({ color: 0x38d9a9, side: THREE.DoubleSide, transparent: true, opacity: 0.6 })
+      new THREE.RingGeometry(0.92, 1.22, 32),
+      new THREE.MeshBasicMaterial({ color: 0x38d9a9, side: THREE.DoubleSide, transparent: true, opacity: 0.65 })
     );
-    auraRing.position.set(0, 2.15, -0.55);
+    auraRing.position.set(0, 2.18, -0.56);
     auraRing.visible = false;
     bodyRig.add(auraRing);
 
     const orbitGroup = new THREE.Group();
-    orbitGroup.position.set(0, 1.8, 0);
+    orbitGroup.position.set(0, 1.85, 0);
     orbitGroup.visible = false;
     for (let i = 0; i < 3; i++) {
       const a = (i / 3) * Math.PI * 2;
       const orb = new THREE.Mesh(
-        new THREE.OctahedronGeometry(0.18, 0),
+        new THREE.OctahedronGeometry(0.2, 0),
         new THREE.MeshBasicMaterial({ color: 0xffd43b })
       );
-      orb.position.set(Math.cos(a) * 1.35, 0, Math.sin(a) * 1.35);
+      orb.position.set(Math.cos(a) * 1.4, 0, Math.sin(a) * 1.4);
       orbitGroup.add(orb);
     }
     bodyRig.add(orbitGroup);
 
     const backSword = new THREE.Mesh(
-      new THREE.BoxGeometry(0.14, 1.95, 0.05),
-      new THREE.MeshStandardMaterial({ color: 0x99e9f2, emissive: 0x22b8cf, emissiveIntensity: 0.7 })
+      new THREE.BoxGeometry(0.15, 2.0, 0.06),
+      new THREE.MeshStandardMaterial({ color: 0x99e9f2, emissive: 0x22b8cf, emissiveIntensity: 0.75 })
     );
-    backSword.position.set(0, 1.9, -0.46);
+    backSword.position.set(0, 1.92, -0.48);
     backSword.rotation.z = -0.35;
     bodyRig.add(backSword);
 
@@ -839,14 +878,14 @@
       emissive: 0x22b8cf,
       emissiveIntensity: 0.9
     });
-    const flyingSword = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.09, 2.8), flyingSwordMat);
+    const flyingSword = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.1, 2.9), flyingSwordMat);
     flyingSword.position.y = 0.04;
     flyingSword.visible = false;
     playerGroup.add(flyingSword);
 
     const shieldMesh = new THREE.Mesh(
-      new THREE.SphereGeometry(1.95, 20, 20),
-      new THREE.MeshBasicMaterial({ color: 0xffd43b, transparent: true, opacity: 0.24, wireframe: true })
+      new THREE.SphereGeometry(2.0, 20, 20),
+      new THREE.MeshBasicMaterial({ color: 0xffd43b, transparent: true, opacity: 0.25, wireframe: true })
     );
     shieldMesh.position.y = 1.4;
     shieldMesh.visible = false;
@@ -859,7 +898,7 @@
       bodyRig.scale.setScalar(r.scale);
       robeMat.color.setHex(r.robe);
       robeMat.emissive.setHex(r.emissive);
-      robeMat.emissiveIntensity = 0.22 + state.realmIdx * 0.12;
+      robeMat.emissiveIntensity = 0.24 + state.realmIdx * 0.12;
 
       trimMat.color.setHex(r.trim);
       backSword.material.color.setHex(r.sword);
@@ -878,7 +917,7 @@
 
     const aimRing = new THREE.Mesh(
       new THREE.RingGeometry(0.45, 0.72, 24),
-      new THREE.MeshBasicMaterial({ color: 0xffd43b, side: THREE.DoubleSide, transparent: true, opacity: 0.7 })
+      new THREE.MeshBasicMaterial({ color: 0xffd43b, side: THREE.DoubleSide, transparent: true, opacity: 0.75 })
     );
     aimRing.rotation.x = -Math.PI / 2;
     scene.add(aimRing);
@@ -887,11 +926,12 @@
     const herbs = [];
     const projectiles = [];
     const particles = [];
+    let hoveredEnemy = null;
 
     const ENEMY_TYPES = [
-      { name: "Dã Lang Yêu", color: 0x343a40, accent: 0xff4d4d, hp: 65, atk: 10, xp: 32, stones: 12 },
-      { name: "Hỏa Linh Thú", color: 0xd9480f, accent: 0xffd43b, hp: 110, atk: 18, xp: 58, stones: 20 },
-      { name: "Cổ Mộ Khôi Lỗi", color: 0x5c5f66, accent: 0xb197fc, hp: 175, atk: 28, xp: 95, stones: 34 }
+      { name: "Dã Lang Yêu", color: 0x495057, accent: 0xff4d4d, hp: 65, atk: 10, xp: 32, stones: 12 },
+      { name: "Hỏa Linh Thú", color: 0xe8590c, accent: 0xffd43b, hp: 110, atk: 18, xp: 58, stones: 20 },
+      { name: "Cổ Mộ Khôi Lỗi", color: 0x748ffc, accent: 0xd0bfff, hp: 175, atk: 28, xp: 95, stones: 34 }
     ];
 
     function buildEnemyMesh(typeIdx, t) {
@@ -901,181 +941,178 @@
       const arms = [];
 
       if (typeIdx === 0) {
-        // Dã Lang Yêu: thân, 4 chân, đầu, mõm, mắt đỏ, mồm nanh đỏ, tai nhọn, đuôi sói
         const body = new THREE.Mesh(
-          new THREE.BoxGeometry(0.95, 0.82, 1.75),
-          new THREE.MeshStandardMaterial({ color: t.color, roughness: 0.75 })
+          new THREE.BoxGeometry(1.0, 0.86, 1.8),
+          new THREE.MeshStandardMaterial({ color: t.color, roughness: 0.7 })
         );
-        body.position.set(0, 1.0, 0);
+        body.position.set(0, 1.02, 0);
         group.add(body);
         hitTargets.push(body);
 
         const head = new THREE.Mesh(
-          new THREE.BoxGeometry(0.72, 0.66, 0.76),
+          new THREE.BoxGeometry(0.76, 0.7, 0.8),
           new THREE.MeshStandardMaterial({ color: t.color })
         );
-        head.position.set(0, 1.52, 0.92);
+        head.position.set(0, 1.56, 0.94);
         group.add(head);
         hitTargets.push(head);
 
         const snout = new THREE.Mesh(
-          new THREE.BoxGeometry(0.44, 0.36, 0.54),
-          new THREE.MeshStandardMaterial({ color: 0x212529 })
+          new THREE.BoxGeometry(0.46, 0.38, 0.56),
+          new THREE.MeshStandardMaterial({ color: 0x2b2d42 })
         );
-        snout.position.set(0, 1.42, 1.42);
+        snout.position.set(0, 1.44, 1.45);
         group.add(snout);
 
         const wolfMouth = new THREE.Mesh(
-          new THREE.BoxGeometry(0.32, 0.11, 0.14),
+          new THREE.BoxGeometry(0.34, 0.13, 0.15),
           new THREE.MeshBasicMaterial({ color: t.accent })
         );
-        wolfMouth.position.set(0, 1.28, 1.66);
+        wolfMouth.position.set(0, 1.3, 1.7);
         group.add(wolfMouth);
 
-        [-0.22, 0.22].forEach((ex) => {
+        [-0.24, 0.24].forEach((ex) => {
           const eye = new THREE.Mesh(
-            new THREE.SphereGeometry(0.085, 8, 8),
+            new THREE.SphereGeometry(0.095, 8, 8),
             new THREE.MeshBasicMaterial({ color: t.accent })
           );
-          eye.position.set(ex, 1.6, 1.3);
+          eye.position.set(ex, 1.65, 1.33);
           group.add(eye);
 
           const ear = new THREE.Mesh(
-            new THREE.ConeGeometry(0.14, 0.42, 4),
+            new THREE.ConeGeometry(0.15, 0.45, 4),
             new THREE.MeshStandardMaterial({ color: t.color })
           );
-          ear.position.set(ex, 2.02, 0.9);
+          ear.position.set(ex, 2.08, 0.92);
           group.add(ear);
         });
 
-        const legGeo = new THREE.BoxGeometry(0.22, 0.65, 0.24);
+        const legGeo = new THREE.BoxGeometry(0.24, 0.68, 0.25);
         const legMat = new THREE.MeshStandardMaterial({ color: 0x212529 });
-        [[-0.32, 0.58], [0.32, 0.58], [-0.32, -0.58], [0.32, -0.58]].forEach(([lx, lz]) => {
+        [[-0.34, 0.6], [0.34, 0.6], [-0.34, -0.6], [0.34, -0.6]].forEach(([lx, lz]) => {
           const leg = new THREE.Mesh(legGeo, legMat);
-          leg.position.set(lx, 0.32, lz);
+          leg.position.set(lx, 0.34, lz);
           group.add(leg);
           legs.push(leg);
         });
 
         const tail = new THREE.Mesh(
-          new THREE.ConeGeometry(0.24, 1.15, 6),
-          new THREE.MeshStandardMaterial({ color: t.color, emissive: t.accent, emissiveIntensity: 0.25 })
+          new THREE.ConeGeometry(0.26, 1.2, 6),
+          new THREE.MeshStandardMaterial({ color: t.color, emissive: t.accent, emissiveIntensity: 0.28 })
         );
-        tail.position.set(0, 1.28, -1.2);
+        tail.position.set(0, 1.32, -1.24);
         tail.rotation.x = -0.65;
         group.add(tail);
       } else if (typeIdx === 1) {
-        // Hỏa Linh Thú: mãnh thú hỏa diễm có sừng, mắt & mồm lửa, 4 chân và vòng lửa xoay
         const body = new THREE.Mesh(
-          new THREE.BoxGeometry(1.15, 0.95, 1.85),
-          new THREE.MeshStandardMaterial({ color: t.color, emissive: 0xe8590c, emissiveIntensity: 0.45 })
+          new THREE.BoxGeometry(1.2, 1.0, 1.9),
+          new THREE.MeshStandardMaterial({ color: t.color, emissive: 0xe8590c, emissiveIntensity: 0.5 })
         );
-        body.position.set(0, 1.1, 0);
+        body.position.set(0, 1.15, 0);
         group.add(body);
         hitTargets.push(body);
 
         const head = new THREE.Mesh(
-          new THREE.DodecahedronGeometry(0.62, 0),
-          new THREE.MeshStandardMaterial({ color: t.color, emissive: 0xf76707, emissiveIntensity: 0.55 })
+          new THREE.DodecahedronGeometry(0.66, 0),
+          new THREE.MeshStandardMaterial({ color: t.color, emissive: 0xf76707, emissiveIntensity: 0.6 })
         );
-        head.position.set(0, 1.68, 0.98);
+        head.position.set(0, 1.72, 1.02);
         group.add(head);
         hitTargets.push(head);
 
-        [-0.22, 0.22].forEach((ex) => {
+        [-0.24, 0.24].forEach((ex) => {
           const eye = new THREE.Mesh(
-            new THREE.SphereGeometry(0.08, 8, 8),
+            new THREE.SphereGeometry(0.09, 8, 8),
             new THREE.MeshBasicMaterial({ color: 0xfff3bf })
           );
-          eye.position.set(ex, 1.76, 1.48);
+          eye.position.set(ex, 1.8, 1.54);
           group.add(eye);
         });
 
         const fireMouth = new THREE.Mesh(
-          new THREE.BoxGeometry(0.36, 0.14, 0.16),
+          new THREE.BoxGeometry(0.38, 0.16, 0.16),
           new THREE.MeshBasicMaterial({ color: t.accent })
         );
-        fireMouth.position.set(0, 1.5, 1.52);
+        fireMouth.position.set(0, 1.54, 1.56);
         group.add(fireMouth);
 
         const horn = new THREE.Mesh(
-          new THREE.ConeGeometry(0.22, 0.85, 5),
+          new THREE.ConeGeometry(0.24, 0.9, 5),
           new THREE.MeshBasicMaterial({ color: t.accent })
         );
-        horn.position.set(0, 2.35, 0.95);
+        horn.position.set(0, 2.4, 0.98);
         horn.rotation.x = 0.25;
         group.add(horn);
 
-        const legGeo = new THREE.BoxGeometry(0.26, 0.7, 0.26);
-        const legMat = new THREE.MeshStandardMaterial({ color: 0x7f1d1d, emissive: 0xd9480f, emissiveIntensity: 0.3 });
-        [[-0.38, 0.62], [0.38, 0.62], [-0.38, -0.62], [0.38, -0.62]].forEach(([lx, lz]) => {
+        const legGeo = new THREE.BoxGeometry(0.28, 0.72, 0.28);
+        const legMat = new THREE.MeshStandardMaterial({ color: 0x991b1b, emissive: 0xd9480f, emissiveIntensity: 0.35 });
+        [[-0.4, 0.65], [0.4, 0.65], [-0.4, -0.65], [0.4, -0.65]].forEach(([lx, lz]) => {
           const leg = new THREE.Mesh(legGeo, legMat);
-          leg.position.set(lx, 0.35, lz);
+          leg.position.set(lx, 0.36, lz);
           group.add(leg);
           legs.push(leg);
         });
 
         const fireRing = new THREE.Mesh(
-          new THREE.TorusGeometry(1.42, 0.09, 8, 22),
+          new THREE.TorusGeometry(1.46, 0.1, 8, 22),
           new THREE.MeshBasicMaterial({ color: t.accent })
         );
-        fireRing.position.set(0, 1.35, 0);
+        fireRing.position.set(0, 1.38, 0);
         group.add(fireRing);
         group.userData.spinRing = fireRing;
       } else {
-        // Cổ Mộ Khôi Lỗi: người đá đồ sộ có giáp vai, tay & chân đá, mắt/mồm tím và lõi tím phát sáng
         const torso = new THREE.Mesh(
-          new THREE.BoxGeometry(1.75, 1.55, 1.15),
-          new THREE.MeshStandardMaterial({ color: t.color, roughness: 0.88 })
+          new THREE.BoxGeometry(1.8, 1.6, 1.2),
+          new THREE.MeshStandardMaterial({ color: t.color, roughness: 0.85 })
         );
-        torso.position.set(0, 1.65, 0);
+        torso.position.set(0, 1.68, 0);
         group.add(torso);
         hitTargets.push(torso);
 
         const stoneHead = new THREE.Mesh(
-          new THREE.BoxGeometry(0.84, 0.84, 0.84),
-          new THREE.MeshStandardMaterial({ color: t.color, emissive: t.accent, emissiveIntensity: 0.22 })
+          new THREE.BoxGeometry(0.88, 0.88, 0.88),
+          new THREE.MeshStandardMaterial({ color: t.color, emissive: 0x5f3dc4, emissiveIntensity: 0.3 })
         );
-        stoneHead.position.set(0, 2.82, 0.08);
+        stoneHead.position.set(0, 2.88, 0.08);
         group.add(stoneHead);
         hitTargets.push(stoneHead);
 
-        [-0.2, 0.2].forEach((ex) => {
+        [-0.22, 0.22].forEach((ex) => {
           const eye = new THREE.Mesh(
-            new THREE.BoxGeometry(0.16, 0.09, 0.08),
+            new THREE.BoxGeometry(0.18, 0.1, 0.08),
             new THREE.MeshBasicMaterial({ color: t.accent })
           );
-          eye.position.set(ex, 2.9, 0.48);
+          eye.position.set(ex, 2.96, 0.5);
           group.add(eye);
         });
 
         const golemMouth = new THREE.Mesh(
-          new THREE.BoxGeometry(0.36, 0.1, 0.08),
+          new THREE.BoxGeometry(0.4, 0.12, 0.08),
           new THREE.MeshBasicMaterial({ color: t.accent })
         );
-        golemMouth.position.set(0, 2.6, 0.48);
+        golemMouth.position.set(0, 2.65, 0.5);
         group.add(golemMouth);
 
-        [-1.08, 1.08].forEach((sx) => {
+        [-1.12, 1.12].forEach((sx) => {
           const shoulder = new THREE.Mesh(
-            new THREE.BoxGeometry(0.55, 0.55, 0.85),
+            new THREE.BoxGeometry(0.58, 0.58, 0.88),
             new THREE.MeshStandardMaterial({ color: 0x495057 })
           );
-          shoulder.position.set(sx, 2.25, 0);
+          shoulder.position.set(sx, 2.3, 0);
           group.add(shoulder);
 
           const arm = new THREE.Mesh(
-            new THREE.BoxGeometry(0.46, 1.15, 0.46),
+            new THREE.BoxGeometry(0.48, 1.18, 0.48),
             new THREE.MeshStandardMaterial({ color: t.color })
           );
-          arm.position.set(sx * 1.05, 1.45, 0.15);
+          arm.position.set(sx * 1.05, 1.48, 0.15);
           group.add(arm);
           arms.push(arm);
         });
 
-        [-0.45, 0.45].forEach((lx) => {
+        [-0.46, 0.46].forEach((lx) => {
           const leg = new THREE.Mesh(
-            new THREE.BoxGeometry(0.52, 0.95, 0.56),
+            new THREE.BoxGeometry(0.54, 0.96, 0.58),
             new THREE.MeshStandardMaterial({ color: 0x343a40 })
           );
           leg.position.set(lx, 0.48, 0);
@@ -1084,15 +1121,32 @@
         });
 
         const runeCore = new THREE.Mesh(
-          new THREE.OctahedronGeometry(0.46, 0),
+          new THREE.OctahedronGeometry(0.48, 0),
           new THREE.MeshBasicMaterial({ color: t.accent })
         );
-        runeCore.position.set(0, 1.72, 0.62);
+        runeCore.position.set(0, 1.75, 0.65);
         group.add(runeCore);
       }
 
+      // 3D floating health bar above monster
+      const hpBg = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.5, 0.18),
+        new THREE.MeshBasicMaterial({ color: 0x212529, side: THREE.DoubleSide })
+      );
+      hpBg.position.set(0, typeIdx === 2 ? 3.65 : 2.65, 0);
+      group.add(hpBg);
+
+      const hpFill = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.44, 0.12),
+        new THREE.MeshBasicMaterial({ color: 0xff6b6b, side: THREE.DoubleSide })
+      );
+      hpFill.position.set(0, typeIdx === 2 ? 3.65 : 2.65, 0.02);
+      group.add(hpFill);
+
       group.userData.legs = legs;
       group.userData.arms = arms;
+      group.userData.hpBg = hpBg;
+      group.userData.hpFill = hpFill;
       return { group, hitTargets };
     }
 
@@ -1119,10 +1173,10 @@
 
     function spawnHerb(x, z) {
       const mesh = new THREE.Mesh(
-        new THREE.OctahedronGeometry(0.65, 0),
-        new THREE.MeshStandardMaterial({ color: 0x69db7c, emissive: 0x2b8a3e, emissiveIntensity: 0.55 })
+        new THREE.OctahedronGeometry(0.68, 0),
+        new THREE.MeshStandardMaterial({ color: 0x69db7c, emissive: 0x2b8a3e, emissiveIntensity: 0.65 })
       );
-      mesh.position.set(x, getTerrainHeight(x, z) + 0.75, z);
+      mesh.position.set(x, getTerrainHeight(x, z) + 0.78, z);
       scene.add(mesh);
       herbs.push({ mesh, x, z, active: true, respawn: 0 });
     }
@@ -1130,7 +1184,7 @@
     function initWorldEntities() {
       for (let i = 0; i < 14; i++) {
         const ang = (i / 14) * Math.PI * 2;
-        const dist = 34 + (i % 4) * 24;
+        const dist = 28 + (i % 4) * 22;
         const x = Math.cos(ang) * dist;
         const z = Math.sin(ang) * dist;
         const typeIdx = Math.hypot(x - 80, z - 65) < 55 ? 1 : (Math.hypot(x + 75, z - 70) < 55 ? 2 : 0);
@@ -1138,7 +1192,7 @@
       }
       for (let i = 0; i < 18; i++) {
         const ang = (i / 18) * Math.PI * 2 + 0.3;
-        const dist = 18 + (i % 5) * 18;
+        const dist = 16 + (i % 5) * 18;
         spawnHerb(Math.cos(ang) * dist, Math.sin(ang) * dist);
       }
     }
@@ -1155,8 +1209,8 @@
     // --- CAMERA, MOUSE AIMING & CONTROLS ---
     const keys = {};
     let camYaw = 0;
-    let camPitch = 0.28;
-    let camDist = 11.5;
+    let camPitch = 0.22;
+    let camDist = 8.2;
     let lastSpaceTime = 0;
 
     const pointerNDC = new THREE.Vector2(0, 0);
@@ -1168,10 +1222,13 @@
       raycaster.setFromCamera(ndc, camera);
 
       const spawnOrigin = playerGroup.position.clone().add(new THREE.Vector3(0, 1.5, 0));
+      hoveredEnemy = null;
 
       const enemyMeshes = enemies.filter((e) => e.hp > 0).flatMap((e) => e.hitTargets);
       const enemyHits = raycaster.intersectObjects(enemyMeshes, false);
       if (enemyHits.length > 0) {
+        const hitObj = enemyHits[0].object;
+        hoveredEnemy = enemies.find((e) => e.hitTargets.includes(hitObj)) || null;
         const targetPoint = enemyHits[0].point.clone();
         const dir = targetPoint.clone().sub(spawnOrigin).normalize();
         return { origin: spawnOrigin, dir, targetPoint };
@@ -1243,7 +1300,7 @@
     });
 
     window.addEventListener("wheel", (e) => {
-      camDist = Math.max(5, Math.min(22, camDist + e.deltaY * 0.008));
+      camDist = Math.max(4.5, Math.min(20, camDist + e.deltaY * 0.008));
     });
 
     function toggleMeditate() {
@@ -1327,7 +1384,7 @@
       state.mp -= costs[idx];
       state.cooldowns[idx] = cds[idx];
       state.meditating = false;
-      state.attackAnimTimer = 0.28;
+      state.attackAnimTimer = 0.3;
 
       const aim = getMouseAimData();
       const aimDir = aim.dir;
@@ -1335,7 +1392,7 @@
 
       if (idx === 0) {
         const mesh = new THREE.Mesh(
-          new THREE.BoxGeometry(0.45, 0.24, 1.6),
+          new THREE.BoxGeometry(0.48, 0.26, 1.65),
           new THREE.MeshBasicMaterial({ color: realmStyle.aura })
         );
         mesh.position.copy(aim.origin);
@@ -1372,7 +1429,7 @@
         for (let i = -2; i <= 2; i++) {
           const dir = aimDir.clone().applyAxisAngle(upAxis, i * 0.16).normalize();
           const sword = new THREE.Mesh(
-            new THREE.ConeGeometry(0.25, 1.8, 5),
+            new THREE.ConeGeometry(0.26, 1.85, 5),
             new THREE.MeshBasicMaterial({ color: realmStyle.sword })
           );
           sword.rotation.x = Math.PI / 2;
@@ -1400,7 +1457,7 @@
 
         setTimeout(() => {
           const ang = Math.random() * Math.PI * 2;
-          const dist = 35 + Math.random() * 65;
+          const dist = 28 + Math.random() * 65;
           const nx = Math.cos(ang) * dist;
           const nz = Math.sin(ang) * dist;
           en.group.position.set(nx, getTerrainHeight(nx, nz), nz);
@@ -1582,6 +1639,16 @@
       const breakBtn = document.getElementById("btn-tribulation");
       breakBtn.style.display = (!isMax && state.xp >= realm.reqXp) ? "block" : "none";
 
+      const targetCard = document.getElementById("target-card");
+      if (hoveredEnemy && hoveredEnemy.hp > 0) {
+        targetCard.style.display = "flex";
+        document.getElementById("target-name").textContent = hoveredEnemy.name;
+        document.getElementById("target-hp-bar").style.width = `${(hoveredEnemy.hp / hoveredEnemy.maxHp) * 100}%`;
+        document.getElementById("target-hp-txt").textContent = `${Math.ceil(hoveredEnemy.hp)}/${hoveredEnemy.maxHp}`;
+      } else {
+        targetCard.style.display = "none";
+      }
+
       const px = Math.round(playerGroup.position.x);
       const pz = Math.round(playerGroup.position.z);
       const groundY = getTerrainHeight(playerGroup.position.x, playerGroup.position.z);
@@ -1648,9 +1715,8 @@
       if (orbitGroup.visible) orbitGroup.rotation.y += dt * 2.4;
       if (state.attackAnimTimer > 0) state.attackAnimTimer = Math.max(0, state.attackAnimTimer - dt);
 
-      // Mouth & expression reaction
-      const mouthOpen = state.attackAnimTimer > 0 ? 2.1 : (state.meditating ? 0.65 : 1.0);
-      mouthMesh.scale.set(state.attackAnimTimer > 0 ? 1.25 : 1.0, mouthOpen, 1.0);
+      const mouthOpen = state.attackAnimTimer > 0 ? 2.2 : (state.meditating ? 0.65 : 1.0);
+      mouthMesh.scale.set(state.attackAnimTimer > 0 ? 1.3 : 1.0, mouthOpen, 1.0);
 
       for (let i = 0; i < 4; i++) {
         if (state.cooldowns[i] > 0) state.cooldowns[i] = Math.max(0, state.cooldowns[i] - dt);
@@ -1692,7 +1758,7 @@
         playerGroup.position.z += moveDir.z * speed * dt;
         playerGroup.rotation.y = Math.atan2(moveDir.x, moveDir.z);
 
-        const swing = Math.sin(now * 0.014) * 0.55;
+        const swing = Math.sin(now * 0.014) * 0.58;
         leftArm.rotation.x = -0.25 + swing;
         rightArm.rotation.x = -0.35 - swing;
         if (!state.flying) {
@@ -1728,7 +1794,7 @@
         playerGroup.position.y = groundY;
       }
 
-      const shoulder = new THREE.Vector3(Math.cos(camYaw) * 0.75, 2.25, -Math.sin(camYaw) * 0.75);
+      const shoulder = new THREE.Vector3(Math.cos(camYaw) * 0.55, 2.05, -Math.sin(camYaw) * 0.55);
       const lookTarget = playerGroup.position.clone().add(shoulder);
       const horizDist = Math.cos(camPitch) * camDist;
       const vertDist = Math.sin(camPitch) * camDist;
@@ -1772,6 +1838,15 @@
       enemies.forEach((en) => {
         if (en.hp <= 0) return;
         if (en.group.userData.spinRing) en.group.userData.spinRing.rotation.z += dt * 3.5;
+
+        const ratio = Math.max(0.01, en.hp / en.maxHp);
+        if (en.group.userData.hpFill) {
+          en.group.userData.hpFill.scale.x = ratio;
+          en.group.userData.hpFill.position.x = -(1 - ratio) * 0.72;
+        }
+        if (en.group.userData.hpBg) en.group.userData.hpBg.lookAt(camera.position);
+        if (en.group.userData.hpFill) en.group.userData.hpFill.lookAt(camera.position);
+
         en.attackCd = Math.max(0, en.attackCd - dt);
         const dist = en.group.position.distanceTo(playerGroup.position);
 
