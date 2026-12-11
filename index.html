@@ -288,6 +288,16 @@
     #crosshair::before { width: 16px; height: 2px; top: 7px; left: 0; }
     #crosshair::after { width: 2px; height: 16px; top: 0; left: 7px; }
 
+    #flash-screen {
+      position: fixed;
+      inset: 0;
+      background: #e7f5ff;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 22;
+      transition: opacity 0.08s ease;
+    }
+
     #floating-layer {
       position: fixed;
       inset: 0;
@@ -359,6 +369,7 @@
 </head>
 <body>
   <div id="game-container"></div>
+  <div id="flash-screen"></div>
   <div id="crosshair"></div>
   <div id="floating-layer"></div>
 
@@ -556,8 +567,8 @@
 
     const COMPANIONS = [
       { id: "none", name: "Chưa triệu hồi", bonusAtk: 0, bonusDef: 0, cost: 0, color: 0xadb5bd, desc: "Chưa có linh thú đồng hành." },
-      { id: "linh_ho", name: "Hỏa Hồ Linh Thú", bonusAtk: 14, bonusDef: 6, cost: 60, color: 0xff922b, desc: "+14 Công, +6 Thủ và tự bắn cầu lửa hỗ trợ." },
-      { id: "ky_lan", name: "Lôi Kỳ Lân", bonusAtk: 32, bonusDef: 16, cost: 160, color: 0x74c0fc, desc: "+32 Công, +16 Thủ và bắn lôi cầu mạnh mẽ." }
+      { id: "linh_ho", name: "Hỏa Hồ Linh Thú", bonusAtk: 14, bonusDef: 6, cost: 60, color: 0xff922b, desc: "+14 Công, +6 Thủ • Kỹ năng: Hỏa Vực Thiêu Đốt quanh thân." },
+      { id: "ky_lan", name: "Lôi Kỳ Lân", bonusAtk: 32, bonusDef: 16, cost: 160, color: 0x74c0fc, desc: "+32 Công, +16 Thủ • Kỹ năng: Lôi Điện Xung Kích sát thương lớn." }
     ];
 
     const TIME_MODES = [
@@ -693,6 +704,16 @@
     dirLight.castShadow = true;
     scene.add(dirLight);
 
+    let screenShake = 0;
+    const flashScreenEl = document.getElementById("flash-screen");
+
+    function triggerScreenFlash(opacity = 0.45) {
+      flashScreenEl.style.opacity = String(opacity);
+      setTimeout(() => {
+        flashScreenEl.style.opacity = "0";
+      }, 90);
+    }
+
     function applyTimeMode() {
       const tm = TIME_MODES[state.timeIdx % TIME_MODES.length];
       scene.background = new THREE.Color(tm.bg);
@@ -772,13 +793,99 @@
       scene.add(crown);
     }
 
-    const giantSword = new THREE.Mesh(
-      new THREE.ConeGeometry(1.4, 18, 4),
-      new THREE.MeshStandardMaterial({ color: 0x74c0fc, emissive: 0x1c7ed6, emissiveIntensity: 0.65 })
-    );
-    giantSword.rotation.x = Math.PI;
-    giantSword.position.set(75, getTerrainHeight(75, -55) + 12, -55);
-    scene.add(giantSword);
+    // --- LANDMARK ARCHITECTURE PER ZONE ---
+    const animatedLandmarks = [];
+
+    function buildZoneLandmarks() {
+      // 1. Thanh Vân Trấn (0, 0): Tháp canh trấn
+      const townTower = new THREE.Group();
+      const tY = getTerrainHeight(0, -14);
+      townTower.position.set(0, tY, -14);
+      const basePillar = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.5, 2.0, 5.2, 8),
+        new THREE.MeshStandardMaterial({ color: 0x8d6e63, roughness: 0.7 })
+      );
+      basePillar.position.y = 2.6;
+      townTower.add(basePillar);
+      const roofTier1 = new THREE.Mesh(
+        new THREE.ConeGeometry(3.2, 2.2, 4),
+        new THREE.MeshStandardMaterial({ color: 0x1c7ed6, roughness: 0.45 })
+      );
+      roofTier1.rotation.y = Math.PI / 4;
+      roofTier1.position.y = 5.8;
+      townTower.add(roofTier1);
+      scene.add(townTower);
+
+      // 2. Rừng Linh Thảo (-75, -45): Vòng đá linh khí xanh ngọc
+      const herbY = getTerrainHeight(-75, -45);
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        const sx = -75 + Math.cos(a) * 11;
+        const sz = -45 + Math.sin(a) * 11;
+        const stone = new THREE.Mesh(
+          new THREE.BoxGeometry(1.1, 3.2, 1.1),
+          new THREE.MeshStandardMaterial({ color: 0x2b8a3e, emissive: 0x20c997, emissiveIntensity: 0.45 })
+        );
+        stone.position.set(sx, getTerrainHeight(sx, sz) + 1.6, sz);
+        scene.add(stone);
+      }
+      const herbHalo = new THREE.Mesh(
+        new THREE.RingGeometry(9.5, 10.3, 32),
+        new THREE.MeshBasicMaterial({ color: 0x63e6be, side: THREE.DoubleSide, transparent: true, opacity: 0.45 })
+      );
+      herbHalo.rotation.x = -Math.PI / 2;
+      herbHalo.position.set(-75, herbY + 0.2, -45);
+      scene.add(herbHalo);
+
+      // 3. Thanh Vân Tông Môn (75, -55): Cự kiếm + Cổng sơn môn + Ngọc linh lơ lửng
+      const giantSword = new THREE.Mesh(
+        new THREE.ConeGeometry(1.4, 18, 4),
+        new THREE.MeshStandardMaterial({ color: 0x74c0fc, emissive: 0x1c7ed6, emissiveIntensity: 0.65 })
+      );
+      giantSword.rotation.x = Math.PI;
+      giantSword.position.set(75, getTerrainHeight(75, -55) + 12, -55);
+      scene.add(giantSword);
+      animatedLandmarks.push({ mesh: giantSword, type: "spinY", speed: 0.6 });
+
+      const spiritOrb = new THREE.Mesh(
+        new THREE.OctahedronGeometry(2.1, 0),
+        new THREE.MeshStandardMaterial({ color: 0xd0ebff, emissive: 0x339af0, emissiveIntensity: 0.85 })
+      );
+      spiritOrb.position.set(75, getTerrainHeight(75, -55) + 23, -55);
+      scene.add(spiritOrb);
+      animatedLandmarks.push({ mesh: spiritOrb, type: "bob", baseY: spiritOrb.position.y, speed: 2.0 });
+
+      // 4. Hỏa Diệm Sơn (80, 65): Cột lửa & đá nham thạch bao quanh Boss
+      for (let i = 0; i < 5; i++) {
+        const a = (i / 5) * Math.PI * 2;
+        const rx = 80 + Math.cos(a) * 14;
+        const rz = 65 + Math.sin(a) * 14;
+        const ry = getTerrainHeight(rx, rz);
+        const magmaRock = new THREE.Mesh(
+          new THREE.DodecahedronGeometry(2.2, 0),
+          new THREE.MeshStandardMaterial({ color: 0x491812, emissive: 0xe8590c, emissiveIntensity: 0.55 })
+        );
+        magmaRock.position.set(rx, ry + 1.5, rz);
+        scene.add(magmaRock);
+      }
+
+      // 5. Bí Cảnh Cổ Mộ (-75, 70): Bia đá cổ mộ & trụ phù văn tím
+      for (let i = 0; i < 4; i++) {
+        const a = (i / 4) * Math.PI * 2 + 0.4;
+        const gx = -75 + Math.cos(a) * 12;
+        const gz = 70 + Math.sin(a) * 12;
+        const gy = getTerrainHeight(gx, gz);
+        const tombPillar = new THREE.Mesh(
+          new THREE.BoxGeometry(1.4, 4.6, 0.7),
+          new THREE.MeshStandardMaterial({ color: 0x3b315e, emissive: 0x7950f2, emissiveIntensity: 0.45 })
+        );
+        tombPillar.position.set(gx, gy + 2.3, gz);
+        tombPillar.lookAt(-75, gy + 2.3, 70);
+        scene.add(tombPillar);
+      }
+    }
+
+    buildZoneLandmarks();
 
     // --- DETAILED 3D PLAYER MODEL WITH LIMBS, FACE & REALM STYLE ---
     const playerGroup = new THREE.Group();
@@ -1029,10 +1136,76 @@
     const herbs = [];
     const projectiles = [];
     const particles = [];
+    const slashTrails = [];
+    const lightningBolts = [];
     let hoveredEnemy = null;
     let worldBoss = null;
     let compAttackCd = 0;
+    let compSpecialCd = 0;
     let autoActionCd = 0;
+
+    function spawnSlashTrail(origin, dir, colorHex = 0x74c0fc, scale = 1.0) {
+      const arcGeo = new THREE.RingGeometry(0.95 * scale, 1.95 * scale, 22, 1, -Math.PI * 0.42, Math.PI * 0.84);
+      const arcMat = new THREE.MeshBasicMaterial({
+        color: colorHex,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.9
+      });
+      const trail = new THREE.Mesh(arcGeo, arcMat);
+      trail.position.copy(origin).addScaledVector(dir, 1.4);
+      trail.lookAt(trail.position.clone().add(dir));
+      trail.rotateZ((Math.random() - 0.5) * 0.75);
+      scene.add(trail);
+      slashTrails.push({ mesh: trail, mat: arcMat, life: 0.24, maxLife: 0.24 });
+    }
+
+    function spawnLightningStrikeAt(targetPos, radius = 5.2, height = 34) {
+      const boltGroup = new THREE.Group();
+      const basePos = targetPos.clone();
+      const groundY = getTerrainHeight(basePos.x, basePos.z);
+
+      for (let b = 0; b < 4; b++) {
+        const pts = [];
+        const ox = b === 0 ? 0 : (Math.random() - 0.5) * 2.4;
+        const oz = b === 0 ? 0 : (Math.random() - 0.5) * 2.4;
+        const segments = 9;
+        for (let s = 0; s <= segments; s++) {
+          const t = s / segments;
+          const jitter = s === 0 || s === segments ? 0 : (Math.random() - 0.5) * (b === 0 ? 1.5 : 1.1);
+          pts.push(new THREE.Vector3(
+            basePos.x + ox + jitter,
+            groundY + height * (1 - t),
+            basePos.z + oz + jitter
+          ));
+        }
+        const curve = new THREE.CatmullRomCurve3(pts);
+        const tubeGeo = new THREE.TubeGeometry(curve, 14, b === 0 ? 0.22 : 0.11, 6, false);
+        const tubeMat = new THREE.MeshBasicMaterial({
+          color: b === 0 ? 0xe7f5ff : 0x74c0fc,
+          transparent: true,
+          opacity: 1
+        });
+        boltGroup.add(new THREE.Mesh(tubeGeo, tubeMat));
+      }
+
+      const shockRing = new THREE.Mesh(
+        new THREE.RingGeometry(0.6, radius, 32),
+        new THREE.MeshBasicMaterial({ color: 0xffd43b, side: THREE.DoubleSide, transparent: true, opacity: 0.9 })
+      );
+      shockRing.rotation.x = -Math.PI / 2;
+      shockRing.position.set(basePos.x, groundY + 0.25, basePos.z);
+      boltGroup.add(shockRing);
+
+      scene.add(boltGroup);
+      lightningBolts.push({ group: boltGroup, shockRing, life: 0.65, maxLife: 0.65 });
+    }
+
+    function spawnTribulationLightning(targetPos) {
+      triggerScreenFlash(0.5);
+      screenShake = 0.45;
+      spawnLightningStrikeAt(targetPos, 5.2, 34);
+    }
 
     const ENEMY_TYPES = [
       { name: "Dã Lang Yêu", color: 0x495057, accent: 0xff4d4d, hp: 65, atk: 10, xp: 32, stones: 12 },
@@ -1045,6 +1218,18 @@
       const hitTargets = [];
       const legs = [];
       const arms = [];
+      const flashMeshes = [];
+
+      const regFlash = (m) => {
+        hitTargets.push(m);
+        if (m.material && m.material.emissive) {
+          flashMeshes.push({
+            mat: m.material,
+            baseEmissive: m.material.emissive.getHex(),
+            baseIntensity: m.material.emissiveIntensity || 0
+          });
+        }
+      };
 
       if (typeIdx === 0) {
         const body = new THREE.Mesh(
@@ -1053,7 +1238,7 @@
         );
         body.position.set(0, 1.02, 0);
         group.add(body);
-        hitTargets.push(body);
+        regFlash(body);
 
         const head = new THREE.Mesh(
           new THREE.BoxGeometry(0.76, 0.7, 0.8),
@@ -1061,7 +1246,7 @@
         );
         head.position.set(0, 1.56, 0.94);
         group.add(head);
-        hitTargets.push(head);
+        regFlash(head);
 
         const snout = new THREE.Mesh(
           new THREE.BoxGeometry(0.46, 0.38, 0.56),
@@ -1116,7 +1301,7 @@
         );
         body.position.set(0, 1.15, 0);
         group.add(body);
-        hitTargets.push(body);
+        regFlash(body);
 
         const head = new THREE.Mesh(
           new THREE.DodecahedronGeometry(0.66, 0),
@@ -1124,7 +1309,7 @@
         );
         head.position.set(0, 1.72, 1.02);
         group.add(head);
-        hitTargets.push(head);
+        regFlash(head);
 
         [-0.24, 0.24].forEach((ex) => {
           const eye = new THREE.Mesh(
@@ -1173,7 +1358,7 @@
         );
         torso.position.set(0, 1.68, 0);
         group.add(torso);
-        hitTargets.push(torso);
+        regFlash(torso);
 
         const stoneHead = new THREE.Mesh(
           new THREE.BoxGeometry(0.88, 0.88, 0.88),
@@ -1181,7 +1366,7 @@
         );
         stoneHead.position.set(0, 2.88, 0.08);
         group.add(stoneHead);
-        hitTargets.push(stoneHead);
+        regFlash(stoneHead);
 
         [-0.22, 0.22].forEach((ex) => {
           const eye = new THREE.Mesh(
@@ -1263,6 +1448,7 @@
       group.userData.arms = arms;
       group.userData.hpBg = hpBg;
       group.userData.hpFill = hpFill;
+      group.userData.flashMeshes = flashMeshes;
       return { group, hitTargets };
     }
 
@@ -1287,7 +1473,8 @@
         xp: t.xp,
         stones: t.stones,
         isBoss,
-        attackCd: 0
+        attackCd: 0,
+        hitFlashTimer: 0
       };
       enemies.push(entry);
       if (isBoss) worldBoss = entry;
@@ -1484,8 +1671,10 @@
       state.hp = st.maxHp;
       state.mp = st.maxMp;
 
-      for (let i = 0; i < 36; i++) {
-        const ang = (i / 36) * Math.PI * 2;
+      spawnTribulationLightning(playerGroup.position);
+
+      for (let i = 0; i < 40; i++) {
+        const ang = (i / 40) * Math.PI * 2;
         const pMesh = new THREE.Mesh(
           new THREE.SphereGeometry(0.24, 6, 6),
           new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0xffd43b : 0x74c0fc })
@@ -1494,14 +1683,14 @@
         scene.add(pMesh);
         particles.push({
           mesh: pMesh,
-          vx: Math.cos(ang) * 9,
-          vy: 4 + Math.random() * 8,
-          vz: Math.sin(ang) * 9,
-          life: 1.1
+          vx: Math.cos(ang) * 9.5,
+          vy: 4 + Math.random() * 8.5,
+          vz: Math.sin(ang) * 9.5,
+          life: 1.15
         });
       }
 
-      addLog(`⚡ LÔI KIẾP TÁN ĐI! Đột phá thành công lên cảnh giới 【${getRealm().name}】, ngoại hình 3D thăng hoa!`);
+      addLog(`⚡ LÔI KIẾP GIÁNG TRẦN! Đột phá thành công lên cảnh giới 【${getRealm().name}】, ngoại hình 3D thăng hoa!`);
       spawnFloatText(playerGroup.position.clone().add(new THREE.Vector3(0, 3.5, 0)), `ĐỘ PHÁ: ${getRealm().name}!`, "#ffd43b");
     }
 
@@ -1532,8 +1721,9 @@
       playerGroup.rotation.y = Math.atan2(aimDir.x, aimDir.z);
 
       if (idx === 0) {
+        spawnSlashTrail(spawnOrigin, aimDir, realmStyle.aura, 1.05);
         const mesh = new THREE.Mesh(
-          new THREE.BoxGeometry(0.48, 0.26, 1.65),
+          new THREE.BoxGeometry(0.56, 0.24, 1.75),
           new THREE.MeshBasicMaterial({ color: realmStyle.aura })
         );
         mesh.position.copy(spawnOrigin);
@@ -1554,7 +1744,19 @@
         );
         blast.position.set(center.x, blastY, center.z);
         scene.add(blast);
-        setTimeout(() => scene.remove(blast), 260);
+
+        const shockWave = new THREE.Mesh(
+          new THREE.RingGeometry(1.2, 4.8, 28),
+          new THREE.MeshBasicMaterial({ color: 0xffd43b, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
+        );
+        shockWave.rotation.x = -Math.PI / 2;
+        shockWave.position.set(center.x, blastY - 1.2, center.z);
+        scene.add(shockWave);
+
+        setTimeout(() => {
+          scene.remove(blast);
+          scene.remove(shockWave);
+        }, 280);
 
         enemies.forEach((en) => {
           if (en.hp > 0 && en.group.position.distanceTo(blast.position) < (en.isBoss ? 7.5 : 5.5)) {
@@ -1566,11 +1768,12 @@
         shieldMesh.visible = true;
         addLog("🛡️ Kích hoạt Kim Quang Hộ Thể, giảm sát thương nhận vào!");
       } else if (idx === 3) {
+        spawnSlashTrail(spawnOrigin, aimDir, realmStyle.sword, 1.45);
         const upAxis = new THREE.Vector3(0, 1, 0);
         for (let i = -2; i <= 2; i++) {
           const dir = aimDir.clone().applyAxisAngle(upAxis, i * 0.16).normalize();
           const sword = new THREE.Mesh(
-            new THREE.ConeGeometry(0.26, 1.85, 5),
+            new THREE.ConeGeometry(0.28, 1.95, 5),
             new THREE.MeshBasicMaterial({ color: realmStyle.sword })
           );
           sword.rotation.x = Math.PI / 2;
@@ -1586,6 +1789,8 @@
 
     function damageEnemy(en, dmg) {
       en.hp -= dmg;
+      en.hitFlashTimer = 0.16;
+      en.group.position.y += 0.25;
       spawnFloatText(en.group.position.clone().add(new THREE.Vector3(0, en.isBoss ? 4.4 : 2.3, 0)), `-${dmg}`, "#ff8787");
       if (en.hp <= 0) {
         en.hp = 0;
@@ -2022,7 +2227,11 @@
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
 
-      giantSword.rotation.y += dt * 0.6;
+      animatedLandmarks.forEach((lm) => {
+        if (lm.type === "spinY") lm.mesh.rotation.y += dt * lm.speed;
+        else if (lm.type === "bob") lm.mesh.position.y = lm.baseY + Math.sin(now * 0.0022) * 0.9;
+      });
+
       if (auraRing.visible) auraRing.rotation.z += dt * 1.4;
       if (orbitGroup.visible) orbitGroup.rotation.y += dt * 2.4;
       if (state.attackAnimTimer > 0) state.attackAnimTimer = Math.max(0, state.attackAnimTimer - dt);
@@ -2132,6 +2341,38 @@
         compLegs.forEach((cl, idx) => { cl.rotation.x = idx % 2 === 0 ? cStride : -cStride; });
 
         compAttackCd = Math.max(0, compAttackCd - dt);
+        compSpecialCd = Math.max(0, compSpecialCd - dt);
+
+        if (compSpecialCd <= 0) {
+          if (state.companionId === "linh_ho") {
+            const aoeTargets = enemies.filter((e) => e.hp > 0 && e.group.position.distanceTo(companionGroup.position) < 9.5);
+            if (aoeTargets.length > 0) {
+              compSpecialCd = 4.2;
+              const fireRing = new THREE.Mesh(
+                new THREE.RingGeometry(1.0, 6.8, 28),
+                new THREE.MeshBasicMaterial({ color: 0xff922b, side: THREE.DoubleSide, transparent: true, opacity: 0.75 })
+              );
+              fireRing.rotation.x = -Math.PI / 2;
+              fireRing.position.set(companionGroup.position.x, companionGroup.position.y + 0.2, companionGroup.position.z);
+              scene.add(fireRing);
+              setTimeout(() => scene.remove(fireRing), 320);
+
+              const aoeDmg = Math.max(14, Math.round((14 + state.companionLv * 9) * 1.15));
+              aoeTargets.forEach((tEn) => damageEnemy(tEn, aoeDmg));
+              spawnFloatText(companionGroup.position.clone().add(new THREE.Vector3(0, 2.2, 0)), "HỎA VỰC!", "#ffa94d");
+            }
+          } else if (state.companionId === "ky_lan") {
+            const nearThunderTarget = enemies.find((e) => e.hp > 0 && e.group.position.distanceTo(companionGroup.position) < 22);
+            if (nearThunderTarget) {
+              compSpecialCd = 3.8;
+              spawnLightningStrikeAt(nearThunderTarget.group.position, 3.6, 26);
+              const thunderDmg = Math.max(24, Math.round((32 + state.companionLv * 12) * 1.35));
+              damageEnemy(nearThunderTarget, thunderDmg);
+              spawnFloatText(nearThunderTarget.group.position.clone().add(new THREE.Vector3(0, 3.0, 0)), "LÔI KÍCH!", "#74c0fc");
+            }
+          }
+        }
+
         if (compAttackCd <= 0) {
           const nearEnemy = enemies.find((e) => e.hp > 0 && e.group.position.distanceTo(companionGroup.position) < 18);
           if (nearEnemy) {
@@ -2165,12 +2406,48 @@
       if (camPos.y < camGround) camPos.y = camGround;
 
       camera.position.lerp(camPos, Math.min(1, dt * 18));
+      if (screenShake > 0) {
+        screenShake = Math.max(0, screenShake - dt);
+        camera.position.x += (Math.random() - 0.5) * screenShake * 1.4;
+        camera.position.y += (Math.random() - 0.5) * screenShake * 1.4;
+      }
       camera.lookAt(lookTarget);
 
       const aimPreview = getMouseAimData();
       const ringY = getTerrainHeight(aimPreview.targetPoint.x, aimPreview.targetPoint.z) + 0.12;
       aimRing.position.set(aimPreview.targetPoint.x, ringY, aimPreview.targetPoint.z);
       aimRing.rotation.z += dt * 1.8;
+
+      for (let i = slashTrails.length - 1; i >= 0; i--) {
+        const stTrail = slashTrails[i];
+        stTrail.life -= dt;
+        const p = Math.max(0, stTrail.life / stTrail.maxLife);
+        stTrail.mat.opacity = p * 0.9;
+        stTrail.mesh.scale.addScalar(dt * 4.5);
+        if (stTrail.life <= 0) {
+          scene.remove(stTrail.mesh);
+          stTrail.mesh.geometry.dispose();
+          stTrail.mat.dispose();
+          slashTrails.splice(i, 1);
+        }
+      }
+
+      for (let i = lightningBolts.length - 1; i >= 0; i--) {
+        const lb = lightningBolts[i];
+        lb.life -= dt;
+        const p = Math.max(0, lb.life / lb.maxLife);
+        lb.shockRing.scale.addScalar(dt * 11);
+        lb.shockRing.material.opacity = p * 0.9;
+        lb.group.children.forEach((ch) => {
+          if (ch !== lb.shockRing && ch.material) {
+            ch.material.opacity = Math.min(1, p * 1.4);
+          }
+        });
+        if (lb.life <= 0) {
+          scene.remove(lb.group);
+          lightningBolts.splice(i, 1);
+        }
+      }
 
       for (let i = projectiles.length - 1; i >= 0; i--) {
         const p = projectiles[i];
@@ -2196,6 +2473,20 @@
       enemies.forEach((en) => {
         if (en.hp <= 0) return;
         if (en.group.userData.spinRing) en.group.userData.spinRing.rotation.z += dt * 3.5;
+
+        if (en.hitFlashTimer > 0) {
+          en.hitFlashTimer = Math.max(0, en.hitFlashTimer - dt);
+          const flashing = en.hitFlashTimer > 0;
+          en.group.userData.flashMeshes?.forEach((fm) => {
+            if (flashing) {
+              fm.mat.emissive.setHex(0xffffff);
+              fm.mat.emissiveIntensity = 1.6;
+            } else {
+              fm.mat.emissive.setHex(fm.baseEmissive);
+              fm.mat.emissiveIntensity = fm.baseIntensity;
+            }
+          });
+        }
 
         const ratio = Math.max(0.01, en.hp / en.maxHp);
         if (en.group.userData.hpFill) {
@@ -2230,6 +2521,8 @@
               ar.rotation.x = idx % 2 === 0 ? -armSwing : armSwing;
             });
           }
+        } else {
+          en.group.position.y = getTerrainHeight(en.group.position.x, en.group.position.z);
         }
 
         const hitRange = en.isBoss ? 5.4 : 3.1;
