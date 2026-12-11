@@ -107,6 +107,11 @@
       transition: all 0.15s ease;
     }
     .btn:hover { background: rgba(212, 175, 55, 0.28); transform: translateY(-1px); }
+    .btn-active {
+      background: rgba(56, 217, 169, 0.28);
+      border-color: #63e6be;
+      color: #c3fae8;
+    }
     .btn-break {
       grid-column: span 2;
       background: linear-gradient(90deg, rgba(164, 62, 224, 0.35), rgba(240, 140, 0, 0.35));
@@ -189,16 +194,16 @@
       right: 14px;
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 6px;
       z-index: 15;
     }
     .side-btn {
-      padding: 8px 12px;
+      padding: 7px 11px;
       border-radius: 9px;
       border: 1px solid rgba(212, 175, 55, 0.35);
       background: rgba(14, 20, 34, 0.86);
       color: #f8f9fa;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
       display: flex;
@@ -359,7 +364,7 @@
 
   <div id="top-center-stack">
     <div id="help-tip" class="panel">
-      WASD Di chuyển • Chuột ngắm & xoay • Click/1-4 Chiêu • F Ngự Kiếm • Z Thiền • X Độ Kiếp • P Pháp Bảo • G Đồng Hành
+      WASD Di chuyển • Chuột ngắm • Click/1-4 Chiêu • F Ngự Kiếm • Z Thiền • X Độ Kiếp • R Tự Đánh • T Thời Tiết
     </div>
     <div id="boss-card" class="panel">
       <span>🔥 <span id="boss-name">Thượng Cổ Cự Viêm Ma</span></span>
@@ -406,6 +411,8 @@
     <div class="action-btns">
       <button class="btn" id="btn-meditate">🧘 Thiền (Z)</button>
       <button class="btn" id="btn-fly">🗡️ Ngự Kiếm (F)</button>
+      <button class="btn" id="btn-auto">🤖 Tự Đánh (R)</button>
+      <button class="btn" id="btn-time">🌓 Đổi Trời (T)</button>
       <button class="btn btn-break" id="btn-tribulation" style="display:none;">⚡ ĐỘ KIẾP ĐỘT PHÁ (X)</button>
     </div>
   </div>
@@ -419,6 +426,8 @@
   <div id="side-menu">
     <button class="side-btn" data-modal="artifact">⚔️ Pháp Bảo <span>P</span></button>
     <button class="side-btn" data-modal="companion">🐉 Đồng Hành <span>G</span></button>
+    <button class="side-btn" data-modal="arts">📘 Công Pháp <span>K</span></button>
+    <button class="side-btn" data-modal="teleport">🌀 Truyền Tống <span>M</span></button>
     <button class="side-btn" data-modal="bag">🎒 Túi Đồ <span>B</span></button>
     <button class="side-btn" data-modal="alchemy">🔥 Luyện Đan <span>C</span></button>
     <button class="side-btn" data-modal="quest">📜 Nhiệm Vụ <span>Q</span></button>
@@ -551,6 +560,12 @@
       { id: "ky_lan", name: "Lôi Kỳ Lân", bonusAtk: 32, bonusDef: 16, cost: 160, color: 0x74c0fc, desc: "+32 Công, +16 Thủ và bắn lôi cầu mạnh mẽ." }
     ];
 
+    const TIME_MODES = [
+      { label: "Ban Ngày", bg: 0x1e3a5f, fog: 0x1e3a5f, hemi: 1.75, dir: 2.0 },
+      { label: "Hoàng Hôn", bg: 0x4a2545, fog: 0x4a2545, hemi: 1.35, dir: 1.65 },
+      { label: "Đêm Linh Khí", bg: 0x091021, fog: 0x091021, hemi: 1.05, dir: 1.25 }
+    ];
+
     const state = {
       name: "Thanh Vân Đệ Tử",
       realmIdx: 0,
@@ -560,8 +575,13 @@
       stones: 50,
       swordLv: 1,
       shieldLv: 1,
+      artBreathLv: 1,
+      artStepLv: 1,
+      artSwordLv: 1,
       companionId: "none",
       companionLv: 1,
+      timeIdx: 0,
+      autoBattle: false,
       meditating: false,
       flying: false,
       shieldTimer: 0,
@@ -586,6 +606,7 @@
         if (!raw) return;
         const parsed = JSON.parse(raw);
         Object.assign(state, parsed);
+        state.xp = Math.floor(Number(state.xp) || 0);
       } catch (_) {}
     }
 
@@ -606,12 +627,15 @@
       const r = getRealm();
       const comp = getCompanionData();
       const compScale = state.companionId === "none" ? 0 : (1 + (state.companionLv - 1) * 0.25);
+      const artAtk = (state.artSwordLv - 1) * 9;
+      const artDef = (state.artBreathLv - 1) * 4;
+      const artSpd = (state.artStepLv - 1) * 2;
       return {
-        maxHp: r.hp + state.realmIdx * 35 + (state.shieldLv - 1) * 45,
-        maxMp: r.mp + state.realmIdx * 20 + (state.shieldLv - 1) * 25,
-        atk: r.atk + state.realmIdx * 8 + (state.swordLv - 1) * 11 + Math.round(comp.bonusAtk * compScale),
-        def: r.def + state.realmIdx * 3 + (state.shieldLv - 1) * 6 + Math.round(comp.bonusDef * compScale),
-        spd: r.spd
+        maxHp: r.hp + state.realmIdx * 35 + (state.shieldLv - 1) * 45 + (state.artBreathLv - 1) * 30,
+        maxMp: r.mp + state.realmIdx * 20 + (state.shieldLv - 1) * 25 + (state.artBreathLv - 1) * 20,
+        atk: r.atk + state.realmIdx * 8 + (state.swordLv - 1) * 11 + artAtk + Math.round(comp.bonusAtk * compScale),
+        def: r.def + state.realmIdx * 3 + (state.shieldLv - 1) * 6 + artDef + Math.round(comp.bonusDef * compScale),
+        spd: r.spd + artSpd
       };
     }
 
@@ -651,8 +675,8 @@
     // --- THREE.JS WORLD ---
     const container = document.getElementById("game-container");
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x13223b);
-    scene.fog = new THREE.FogExp2(0x13223b, 0.0032);
+    scene.background = new THREE.Color(0x1e3a5f);
+    scene.fog = new THREE.FogExp2(0x1e3a5f, 0.0028);
 
     const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.2, 500);
     const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -661,13 +685,27 @@
     renderer.shadowMap.enabled = true;
     container.appendChild(renderer.domElement);
 
-    const hemiLight = new THREE.HemisphereLight(0xd0ebff, 0x2b3a55, 1.55);
+    const hemiLight = new THREE.HemisphereLight(0xd0ebff, 0x2b3a55, 1.75);
     scene.add(hemiLight);
 
-    const dirLight = new THREE.DirectionalLight(0xfff3bf, 1.85);
+    const dirLight = new THREE.DirectionalLight(0xfff3bf, 2.0);
     dirLight.position.set(55, 95, 50);
     dirLight.castShadow = true;
     scene.add(dirLight);
+
+    function applyTimeMode() {
+      const tm = TIME_MODES[state.timeIdx % TIME_MODES.length];
+      scene.background = new THREE.Color(tm.bg);
+      scene.fog = new THREE.FogExp2(tm.fog, 0.0028);
+      hemiLight.intensity = tm.hemi;
+      dirLight.intensity = tm.dir;
+    }
+
+    function cycleTimeMode() {
+      state.timeIdx = (state.timeIdx + 1) % TIME_MODES.length;
+      applyTimeMode();
+      addLog(`🌓 Chuyển sang thời khắc: ${TIME_MODES[state.timeIdx].label}.`);
+    }
 
     function getTerrainHeight(x, z) {
       const distCenter = Math.hypot(x, z);
@@ -994,6 +1032,7 @@
     let hoveredEnemy = null;
     let worldBoss = null;
     let compAttackCd = 0;
+    let autoActionCd = 0;
 
     const ENEMY_TYPES = [
       { name: "Dã Lang Yêu", color: 0x495057, accent: 0xff4d4d, hp: 65, atk: 10, xp: 32, stones: 12 },
@@ -1285,6 +1324,7 @@
     loadSave();
     initWorldEntities();
     applyRealmAppearance();
+    applyTimeMode();
 
     const startStats = getStats();
     state.hp = Math.min(state.hp || startStats.maxHp, startStats.maxHp);
@@ -1344,6 +1384,8 @@
 
       if (code === "KeyZ") toggleMeditate();
       if (code === "KeyF") toggleFly();
+      if (code === "KeyR") toggleAutoBattle();
+      if (code === "KeyT") cycleTimeMode();
       if (code === "Space") {
         const now = performance.now();
         if (now - lastSpaceTime < 340) toggleFly();
@@ -1357,6 +1399,8 @@
       if (code === "KeyE") interactNearby();
       if (code === "KeyP") openModal("artifact");
       if (code === "KeyG") openModal("companion");
+      if (code === "KeyK") openModal("arts");
+      if (code === "KeyM") openModal("teleport");
       if (code === "KeyB") openModal("bag");
       if (code === "KeyC") openModal("alchemy");
       if (code === "KeyQ") openModal("quest");
@@ -1399,6 +1443,11 @@
       addLog(state.meditating ? "🧘 Bắt đầu tọa thiền hấp thu thiên địa linh khí..." : "✨ Ngừng tọa thiền.");
     }
 
+    function toggleAutoBattle() {
+      state.autoBattle = !state.autoBattle;
+      addLog(state.autoBattle ? "🤖 Đã bật Tự Đánh & Tự Nhặt linh thảo xung quanh!" : "⏸️ Đã tắt chế độ Tự Đánh.");
+    }
+
     function toggleFly() {
       state.flying = !state.flying;
       state.meditating = false;
@@ -1410,7 +1459,7 @@
     }
 
     function gainXp(amount) {
-      state.xp += amount;
+      state.xp = Math.floor(state.xp + amount);
       const req = getRealm().reqXp;
       if (state.xp >= req && state.realmIdx < REALMS.length - 1) {
         addLog(`⚡ Tu vi đã viên mãn (${state.xp}/${req})! Nhấn [X] hoặc bấm ĐỘ KIẾP để đột phá!`);
@@ -1456,15 +1505,16 @@
       spawnFloatText(playerGroup.position.clone().add(new THREE.Vector3(0, 3.5, 0)), `ĐỘ PHÁ: ${getRealm().name}!`, "#ffd43b");
     }
 
-    function castSkill(idx) {
+    function castSkill(idx, forcedTargetPos = null) {
       if (state.cooldowns[idx] > 0) return;
       const st = getStats();
       const realmStyle = getRealm();
       const costs = [8, 18, 22, 36];
       const cds = [0.45, 2.2, 6.5, 5.0];
+      const artMult = 1 + (state.artSwordLv - 1) * 0.14;
 
       if (state.mp < costs[idx]) {
-        addLog("💧 Không đủ Linh Lực để thi triển tiên pháp!");
+        if (!state.autoBattle) addLog("💧 Không đủ Linh Lực để thi triển tiên pháp!");
         return;
       }
 
@@ -1474,7 +1524,11 @@
       state.attackAnimTimer = 0.3;
 
       const aim = getMouseAimData();
-      const aimDir = aim.dir;
+      const spawnOrigin = playerGroup.position.clone().add(new THREE.Vector3(0, 1.5, 0));
+      const aimDir = forcedTargetPos
+        ? forcedTargetPos.clone().add(new THREE.Vector3(0, 1.1, 0)).sub(spawnOrigin).normalize()
+        : aim.dir;
+      const targetPt = forcedTargetPos ? forcedTargetPos.clone() : aim.targetPoint;
       playerGroup.rotation.y = Math.atan2(aimDir.x, aimDir.z);
 
       if (idx === 0) {
@@ -1482,12 +1536,12 @@
           new THREE.BoxGeometry(0.48, 0.26, 1.65),
           new THREE.MeshBasicMaterial({ color: realmStyle.aura })
         );
-        mesh.position.copy(aim.origin);
-        mesh.lookAt(aim.origin.clone().add(aimDir));
+        mesh.position.copy(spawnOrigin);
+        mesh.lookAt(spawnOrigin.clone().add(aimDir));
         scene.add(mesh);
-        projectiles.push({ mesh, vel: aimDir.clone().multiplyScalar(42), dmg: st.atk, radius: 2.2, life: 1.2 });
+        projectiles.push({ mesh, vel: aimDir.clone().multiplyScalar(42), dmg: Math.round(st.atk * artMult), radius: 2.2, life: 1.2 });
       } else if (idx === 1) {
-        const flatVec = aim.targetPoint.clone().sub(playerGroup.position);
+        const flatVec = targetPt.clone().sub(playerGroup.position);
         if (flatVec.length() > 28) {
           flatVec.normalize().multiplyScalar(28);
         }
@@ -1504,7 +1558,7 @@
 
         enemies.forEach((en) => {
           if (en.hp > 0 && en.group.position.distanceTo(blast.position) < (en.isBoss ? 7.5 : 5.5)) {
-            damageEnemy(en, Math.round(st.atk * 1.75));
+            damageEnemy(en, Math.round(st.atk * 1.75 * artMult));
           }
         });
       } else if (idx === 2) {
@@ -1522,10 +1576,10 @@
           sword.rotation.x = Math.PI / 2;
           const wrap = new THREE.Group();
           wrap.add(sword);
-          wrap.position.copy(aim.origin);
+          wrap.position.copy(spawnOrigin);
           wrap.lookAt(wrap.position.clone().add(dir));
           scene.add(wrap);
-          projectiles.push({ mesh: wrap, vel: dir.multiplyScalar(46), dmg: Math.round(st.atk * 1.3), radius: 2.4, life: 1.1 });
+          projectiles.push({ mesh: wrap, vel: dir.multiplyScalar(46), dmg: Math.round(st.atk * 1.3 * artMult), radius: 2.4, life: 1.1 });
         }
       }
     }
@@ -1560,11 +1614,11 @@
       }
     }
 
-    function interactNearby() {
+    function interactNearby(silent = false) {
       for (const h of herbs) {
         if (!h.active) continue;
         const d = Math.hypot(playerGroup.position.x - h.x, playerGroup.position.z - h.z);
-        if (d < 4.5) {
+        if (d < 5.2) {
           h.active = false;
           h.mesh.visible = false;
           h.respawn = 12;
@@ -1573,10 +1627,11 @@
           gainXp(18);
           addLog("🌿 Thu thập thành công 1 Linh Thảo (+18 Tu Vi).");
           spawnFloatText(h.mesh.position.clone().add(new THREE.Vector3(0, 1.5, 0)), "+1 Linh Thảo", "#69db7c");
-          return;
+          return true;
         }
       }
-      addLog("🔍 Không có linh thảo nào ở gần đây (lại gần ánh sáng xanh để hái).");
+      if (!silent) addLog("🔍 Không có linh thảo nào ở gần đây (lại gần ánh sáng xanh để hái).");
+      return false;
     }
 
     // --- MODALS ---
@@ -1590,7 +1645,70 @@
       backdrop.style.display = "flex";
       body.innerHTML = "";
 
-      if (type === "artifact") {
+      if (type === "teleport") {
+        title.textContent = "🌀 Truyền Tống Vùng Đất";
+        ZONES.forEach((zc) => {
+          const card = document.createElement("div");
+          card.className = "list-card";
+          card.innerHTML = `
+            <div>
+              <div class="card-name">${zc.name}</div>
+              <div class="card-desc">Tọa độ: ${zc.x}, ${zc.z}</div>
+            </div>
+            <button class="btn">Dịch Chuyển</button>
+          `;
+          card.querySelector("button").addEventListener("click", () => {
+            state.flying = false;
+            flyingSword.visible = false;
+            playerGroup.position.set(zc.x, getTerrainHeight(zc.x, zc.z), zc.z);
+            addLog(`🌀 Đã truyền tống tới ${zc.name}!`);
+            closeModal();
+          });
+          body.appendChild(card);
+        });
+      } else if (type === "arts") {
+        title.textContent = "📘 Tàng Kinh Các - Công Pháp";
+        const artsList = [
+          {
+            key: "artBreathLv",
+            name: "🌬️ Hấp Linh Quyết",
+            desc: `Tăng hiệu quả thiền & hồi phục (Cấp ${state.artBreathLv})`,
+            cost: state.artBreathLv * 40
+          },
+          {
+            key: "artStepLv",
+            name: "🍃 Ngự Phong Bộ",
+            desc: `Tăng +2 Tốc độ di chuyển mỗi cấp (Cấp ${state.artStepLv})`,
+            cost: state.artStepLv * 40
+          },
+          {
+            key: "artSwordLv",
+            name: "⚡ Lôi Đế Kiếm Ý",
+            desc: `Tăng +9 Công & +14% sát thương chiêu mỗi cấp (Cấp ${state.artSwordLv})`,
+            cost: state.artSwordLv * 45
+          }
+        ];
+        artsList.forEach((al) => {
+          const card = document.createElement("div");
+          card.className = "list-card";
+          card.innerHTML = `
+            <div>
+              <div class="card-name">${al.name}</div>
+              <div class="card-desc">${al.desc}</div>
+              <div class="card-desc" style="color:#ffd43b;">Tốn: ${al.cost} Linh Thạch</div>
+            </div>
+            <button class="btn" ${state.stones >= al.cost ? "" : "disabled style='opacity:0.45;cursor:not-allowed;'"}>Tu Luyện</button>
+          `;
+          card.querySelector("button").addEventListener("click", () => {
+            if (state.stones < al.cost) return;
+            state.stones -= al.cost;
+            state[al.key] += 1;
+            addLog(`📘 Đã lĩnh ngộ ${al.name} lên Cấp ${state[al.key]}!`);
+            openModal("arts");
+          });
+          body.appendChild(card);
+        });
+      } else if (type === "artifact") {
         title.textContent = "⚔️ Thăng Cấp Pháp Bảo";
         const swordCost = state.swordLv * 35;
         const shieldCost = state.shieldLv * 35;
@@ -1770,6 +1888,8 @@
     document.getElementById("btn-save").addEventListener("click", saveGame);
     document.getElementById("btn-meditate").addEventListener("click", toggleMeditate);
     document.getElementById("btn-fly").addEventListener("click", toggleFly);
+    document.getElementById("btn-auto").addEventListener("click", toggleAutoBattle);
+    document.getElementById("btn-time").addEventListener("click", cycleTimeMode);
     document.getElementById("btn-tribulation").addEventListener("click", tryTribulation);
     document.querySelectorAll(".skill-slot").forEach((slot) => {
       slot.addEventListener("click", () => castSkill(Number(slot.dataset.skill)));
@@ -1796,22 +1916,30 @@
       document.getElementById("ui-realm").textContent = realm.name;
       document.getElementById("ui-stones").textContent = state.stones;
 
+      const autoBtn = document.getElementById("btn-auto");
+      autoBtn.classList.toggle("btn-active", state.autoBattle);
+      autoBtn.textContent = state.autoBattle ? "🤖 Đang Tự Đánh (R)" : "🤖 Tự Đánh (R)";
+
+      const timeBtn = document.getElementById("btn-time");
+      timeBtn.textContent = `🌓 ${TIME_MODES[state.timeIdx % TIME_MODES.length].label} (T)`;
+
       document.getElementById("ui-hp-txt").textContent = `${Math.floor(state.hp)}/${st.maxHp}`;
       document.getElementById("ui-hp-bar").style.width = `${(state.hp / st.maxHp) * 100}%`;
 
       document.getElementById("ui-mp-txt").textContent = `${Math.floor(state.mp)}/${st.maxMp}`;
       document.getElementById("ui-mp-bar").style.width = `${(state.mp / st.maxMp) * 100}%`;
 
+      const xpInt = Math.floor(state.xp);
       const isMax = state.realmIdx >= REALMS.length - 1;
-      document.getElementById("ui-xp-txt").textContent = isMax ? `${state.xp}/MAX` : `${Math.floor(state.xp)}/${realm.reqXp}`;
-      document.getElementById("ui-xp-bar").style.width = isMax ? "100%" : `${Math.min(100, (state.xp / realm.reqXp) * 100)}%`;
+      document.getElementById("ui-xp-txt").textContent = isMax ? `${xpInt}/MAX` : `${xpInt}/${realm.reqXp}`;
+      document.getElementById("ui-xp-bar").style.width = isMax ? "100%" : `${Math.min(100, (xpInt / realm.reqXp) * 100)}%`;
 
       document.getElementById("ui-atk").textContent = st.atk;
       document.getElementById("ui-def").textContent = st.def;
       document.getElementById("ui-spd").textContent = st.spd;
 
       const breakBtn = document.getElementById("btn-tribulation");
-      breakBtn.style.display = (!isMax && state.xp >= realm.reqXp) ? "block" : "none";
+      breakBtn.style.display = (!isMax && xpInt >= realm.reqXp) ? "block" : "none";
 
       const bossCard = document.getElementById("boss-card");
       if (worldBoss && worldBoss.hp > 0 && worldBoss.group.position.distanceTo(playerGroup.position) < 68) {
@@ -1913,16 +2041,29 @@
       }
 
       const st = getStats();
-      state.mp = Math.min(st.maxMp, state.mp + dt * 3.5);
+      const breathBoost = 1 + (state.artBreathLv - 1) * 0.25;
+      state.mp = Math.min(st.maxMp, state.mp + dt * 3.5 * breathBoost);
       if (state.meditating) {
-        gainXp(dt * 14);
-        state.hp = Math.min(st.maxHp, state.hp + dt * 6);
-        state.mp = Math.min(st.maxMp, state.mp + dt * 10);
+        gainXp(dt * 14 * breathBoost);
+        state.hp = Math.min(st.maxHp, state.hp + dt * 6 * breathBoost);
+        state.mp = Math.min(st.maxMp, state.mp + dt * 10 * breathBoost);
         bodyRig.position.y = 0.16 + Math.sin(now * 0.005) * 0.14;
         leftLeg.rotation.x = -0.35;
         rightLeg.rotation.x = -0.35;
       } else {
         bodyRig.position.y = 0;
+      }
+
+      if (state.autoBattle && document.getElementById("modal-backdrop").style.display !== "flex") {
+        autoActionCd = Math.max(0, autoActionCd - dt);
+        if (autoActionCd <= 0) {
+          autoActionCd = 0.65;
+          interactNearby(true);
+          const nearEn = enemies.find((e) => e.hp > 0 && e.group.position.distanceTo(playerGroup.position) < 22);
+          if (nearEn) {
+            castSkill(0, nearEn.group.position);
+          }
+        }
       }
 
       const forward = new THREE.Vector3(-Math.sin(camYaw), 0, -Math.cos(camYaw));
@@ -1978,7 +2119,6 @@
         playerGroup.position.y = groundY;
       }
 
-      // Companion follow & assist attack
       if (state.companionId !== "none") {
         companionGroup.visible = true;
         const sideOffset = new THREE.Vector3(-Math.cos(camYaw) * 2.1, 0, Math.sin(camYaw) * 2.1);
