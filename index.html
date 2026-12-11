@@ -119,33 +119,48 @@
       to { box-shadow: 0 0 16px rgba(255, 212, 59, 0.7); }
     }
 
-    #target-card {
+    #top-center-stack {
       position: fixed;
-      top: 56px;
+      top: 14px;
       left: 50%;
       transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      z-index: 15;
+    }
+    #help-tip {
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      color: #e9ecef;
+      white-space: nowrap;
+    }
+    #target-card, #boss-card {
       padding: 7px 14px;
       border-radius: 10px;
       font-size: 12.5px;
       font-weight: 700;
-      color: #ffd43b;
-      z-index: 15;
       display: none;
       align-items: center;
       gap: 10px;
     }
+    #target-card { color: #ffd43b; }
+    #boss-card {
+      color: #ff8787;
+      border-color: rgba(255, 107, 107, 0.65);
+      background: rgba(36, 12, 18, 0.88);
+    }
     .target-hp-mini {
-      width: 90px;
-      height: 7px;
+      width: 110px;
+      height: 8px;
       background: rgba(255,255,255,0.14);
       border-radius: 999px;
       overflow: hidden;
     }
-    .target-hp-fill {
-      height: 100%;
-      background: #ff6b6b;
-      width: 100%;
-    }
+    .target-hp-fill { height: 100%; background: #ff6b6b; width: 100%; }
+    .boss-hp-fill { height: 100%; background: linear-gradient(90deg, #ff5252, #ffab40); width: 100%; }
 
     #hud-top-right {
       position: fixed;
@@ -294,7 +309,7 @@
       z-index: 30;
     }
     #modal-box {
-      width: min(560px, 92vw);
+      width: min(580px, 92vw);
       max-height: 82vh;
       overflow-y: auto;
       padding: 18px 20px;
@@ -335,19 +350,6 @@
     }
     .card-name { font-weight: 700; font-size: 13.5px; color: #fff; }
     .card-desc { font-size: 12px; color: #ced4da; margin-top: 2px; }
-
-    #help-tip {
-      position: fixed;
-      top: 14px;
-      left: 50%;
-      transform: translateX(-50%);
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      color: #e9ecef;
-      z-index: 14;
-      white-space: nowrap;
-    }
   </style>
 </head>
 <body>
@@ -355,14 +357,20 @@
   <div id="crosshair"></div>
   <div id="floating-layer"></div>
 
-  <div id="help-tip" class="panel">
-    WASD Di chuyển • Chuột ngắm & xoay góc nhìn • Click/1-4 Tung chiêu • F/Space x2 Ngự Kiếm • Z Thiền • X Độ Kiếp
-  </div>
-
-  <div id="target-card" class="panel">
-    <span id="target-name">Yêu Thú</span>
-    <div class="target-hp-mini"><div class="target-hp-fill" id="target-hp-bar"></div></div>
-    <span id="target-hp-txt">0/0</span>
+  <div id="top-center-stack">
+    <div id="help-tip" class="panel">
+      WASD Di chuyển • Chuột ngắm & xoay • Click/1-4 Chiêu • F Ngự Kiếm • Z Thiền • X Độ Kiếp • P Pháp Bảo • G Đồng Hành
+    </div>
+    <div id="boss-card" class="panel">
+      <span>🔥 <span id="boss-name">Thượng Cổ Cự Viêm Ma</span></span>
+      <div class="target-hp-mini"><div class="boss-hp-fill" id="boss-hp-bar"></div></div>
+      <span id="boss-hp-txt">0/0</span>
+    </div>
+    <div id="target-card" class="panel">
+      <span id="target-name">Yêu Thú</span>
+      <div class="target-hp-mini"><div class="target-hp-fill" id="target-hp-bar"></div></div>
+      <span id="target-hp-txt">0/0</span>
+    </div>
   </div>
 
   <div id="hud-top-left" class="panel">
@@ -409,6 +417,8 @@
   </div>
 
   <div id="side-menu">
+    <button class="side-btn" data-modal="artifact">⚔️ Pháp Bảo <span>P</span></button>
+    <button class="side-btn" data-modal="companion">🐉 Đồng Hành <span>G</span></button>
     <button class="side-btn" data-modal="bag">🎒 Túi Đồ <span>B</span></button>
     <button class="side-btn" data-modal="alchemy">🔥 Luyện Đan <span>C</span></button>
     <button class="side-btn" data-modal="quest">📜 Nhiệm Vụ <span>Q</span></button>
@@ -535,6 +545,12 @@
       }
     ];
 
+    const COMPANIONS = [
+      { id: "none", name: "Chưa triệu hồi", bonusAtk: 0, bonusDef: 0, cost: 0, color: 0xadb5bd, desc: "Chưa có linh thú đồng hành." },
+      { id: "linh_ho", name: "Hỏa Hồ Linh Thú", bonusAtk: 14, bonusDef: 6, cost: 60, color: 0xff922b, desc: "+14 Công, +6 Thủ và tự bắn cầu lửa hỗ trợ." },
+      { id: "ky_lan", name: "Lôi Kỳ Lân", bonusAtk: 32, bonusDef: 16, cost: 160, color: 0x74c0fc, desc: "+32 Công, +16 Thủ và bắn lôi cầu mạnh mẽ." }
+    ];
+
     const state = {
       name: "Thanh Vân Đệ Tử",
       realmIdx: 0,
@@ -542,6 +558,10 @@
       mp: 60,
       xp: 0,
       stones: 50,
+      swordLv: 1,
+      shieldLv: 1,
+      companionId: "none",
+      companionLv: 1,
       meditating: false,
       flying: false,
       shieldTimer: 0,
@@ -578,13 +598,19 @@
       return REALMS[Math.min(state.realmIdx, REALMS.length - 1)];
     }
 
+    function getCompanionData() {
+      return COMPANIONS.find((c) => c.id === state.companionId) || COMPANIONS[0];
+    }
+
     function getStats() {
       const r = getRealm();
+      const comp = getCompanionData();
+      const compScale = state.companionId === "none" ? 0 : (1 + (state.companionLv - 1) * 0.25);
       return {
-        maxHp: r.hp + state.realmIdx * 35,
-        maxMp: r.mp + state.realmIdx * 20,
-        atk: r.atk + state.realmIdx * 8,
-        def: r.def + state.realmIdx * 3,
+        maxHp: r.hp + state.realmIdx * 35 + (state.shieldLv - 1) * 45,
+        maxMp: r.mp + state.realmIdx * 20 + (state.shieldLv - 1) * 25,
+        atk: r.atk + state.realmIdx * 8 + (state.swordLv - 1) * 11 + Math.round(comp.bonusAtk * compScale),
+        def: r.def + state.realmIdx * 3 + (state.shieldLv - 1) * 6 + Math.round(comp.bonusDef * compScale),
         spd: r.spd
       };
     }
@@ -893,6 +919,36 @@
 
     scene.add(playerGroup);
 
+    // --- COMPANION 3D MODEL ---
+    const companionGroup = new THREE.Group();
+    const compBodyMat = new THREE.MeshStandardMaterial({ color: 0xff922b, emissive: 0xd9480f, emissiveIntensity: 0.4 });
+    const compBody = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.65, 1.25), compBodyMat);
+    compBody.position.y = 0.75;
+    companionGroup.add(compBody);
+
+    const compHead = new THREE.Mesh(new THREE.SphereGeometry(0.38, 12, 12), compBodyMat);
+    compHead.position.set(0, 1.15, 0.68);
+    companionGroup.add(compHead);
+
+    [-0.16, 0.16].forEach((ex) => {
+      const ce = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 6), new THREE.MeshBasicMaterial({ color: 0xfff3bf }));
+      ce.position.set(ex, 1.22, 1.0);
+      companionGroup.add(ce);
+    });
+    const compMouth = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.08, 0.1), new THREE.MeshBasicMaterial({ color: 0xffd43b }));
+    compMouth.position.set(0, 1.05, 1.02);
+    companionGroup.add(compMouth);
+
+    const compLegs = [];
+    [[-0.25, 0.4], [0.25, 0.4], [-0.25, -0.4], [0.25, -0.4]].forEach(([lx, lz]) => {
+      const cl = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.45, 0.18), compBodyMat);
+      cl.position.set(lx, 0.22, lz);
+      companionGroup.add(cl);
+      compLegs.push(cl);
+    });
+    companionGroup.visible = false;
+    scene.add(companionGroup);
+
     function applyRealmAppearance() {
       const r = getRealm();
       bodyRig.scale.setScalar(r.scale);
@@ -901,6 +957,8 @@
       robeMat.emissiveIntensity = 0.24 + state.realmIdx * 0.12;
 
       trimMat.color.setHex(r.trim);
+      const swordScale = 1 + (state.swordLv - 1) * 0.12;
+      backSword.scale.set(swordScale, swordScale, swordScale);
       backSword.material.color.setHex(r.sword);
       backSword.material.emissive.setHex(r.aura);
       flyingSwordMat.color.setHex(r.sword);
@@ -913,6 +971,13 @@
       orbitGroup.children.forEach((o) => o.material.color.setHex(r.aura));
       shoulderCape.visible = state.realmIdx >= 1;
       shoulderCape.material.color.setHex(r.trim);
+
+      const comp = getCompanionData();
+      companionGroup.visible = state.companionId !== "none";
+      compBodyMat.color.setHex(comp.color);
+      compBodyMat.emissive.setHex(comp.color);
+      const cSize = 0.85 + (state.companionLv - 1) * 0.14;
+      companionGroup.scale.setScalar(cSize);
     }
 
     const aimRing = new THREE.Mesh(
@@ -927,6 +992,8 @@
     const projectiles = [];
     const particles = [];
     let hoveredEnemy = null;
+    let worldBoss = null;
+    let compAttackCd = 0;
 
     const ENEMY_TYPES = [
       { name: "Dã Lang Yêu", color: 0x495057, accent: 0xff4d4d, hp: 65, atk: 10, xp: 32, stones: 12 },
@@ -934,7 +1001,7 @@
       { name: "Cổ Mộ Khôi Lỗi", color: 0x748ffc, accent: 0xd0bfff, hp: 175, atk: 28, xp: 95, stones: 34 }
     ];
 
-    function buildEnemyMesh(typeIdx, t) {
+    function buildEnemyMesh(typeIdx, t, isBoss = false) {
       const group = new THREE.Group();
       const hitTargets = [];
       const legs = [];
@@ -1128,7 +1195,17 @@
         group.add(runeCore);
       }
 
-      // 3D floating health bar above monster
+      if (isBoss) {
+        group.scale.setScalar(2.15);
+        const bossHalo = new THREE.Mesh(
+          new THREE.RingGeometry(1.75, 2.1, 32),
+          new THREE.MeshBasicMaterial({ color: 0xffd43b, side: THREE.DoubleSide })
+        );
+        bossHalo.position.set(0, 2.3, -0.7);
+        group.add(bossHalo);
+        group.userData.spinRing = bossHalo;
+      }
+
       const hpBg = new THREE.Mesh(
         new THREE.PlaneGeometry(1.5, 0.18),
         new THREE.MeshBasicMaterial({ color: 0x212529, side: THREE.DoubleSide })
@@ -1138,7 +1215,7 @@
 
       const hpFill = new THREE.Mesh(
         new THREE.PlaneGeometry(1.44, 0.12),
-        new THREE.MeshBasicMaterial({ color: 0xff6b6b, side: THREE.DoubleSide })
+        new THREE.MeshBasicMaterial({ color: isBoss ? 0xffa94d : 0xff6b6b, side: THREE.DoubleSide })
       );
       hpFill.position.set(0, typeIdx === 2 ? 3.65 : 2.65, 0.02);
       group.add(hpFill);
@@ -1150,14 +1227,17 @@
       return { group, hitTargets };
     }
 
-    function spawnEnemy(typeIdx, x, z) {
-      const t = ENEMY_TYPES[typeIdx];
-      const { group, hitTargets } = buildEnemyMesh(typeIdx, t);
+    function spawnEnemy(typeIdx, x, z, isBoss = false) {
+      const base = ENEMY_TYPES[typeIdx];
+      const t = isBoss
+        ? { name: "Thượng Cổ Cự Viêm Ma", color: 0xc92a2a, accent: 0xffd43b, hp: 560, atk: 34, xp: 240, stones: 110 }
+        : base;
+      const { group, hitTargets } = buildEnemyMesh(typeIdx, t, isBoss);
       const y = getTerrainHeight(x, z);
       group.position.set(x, y, z);
       scene.add(group);
 
-      enemies.push({
+      const entry = {
         group,
         hitTargets,
         typeIdx,
@@ -1167,8 +1247,12 @@
         atk: t.atk,
         xp: t.xp,
         stones: t.stones,
+        isBoss,
         attackCd: 0
-      });
+      };
+      enemies.push(entry);
+      if (isBoss) worldBoss = entry;
+      return entry;
     }
 
     function spawnHerb(x, z) {
@@ -1188,8 +1272,9 @@
         const x = Math.cos(ang) * dist;
         const z = Math.sin(ang) * dist;
         const typeIdx = Math.hypot(x - 80, z - 65) < 55 ? 1 : (Math.hypot(x + 75, z - 70) < 55 ? 2 : 0);
-        spawnEnemy(typeIdx, x, z);
+        spawnEnemy(typeIdx, x, z, false);
       }
+      spawnEnemy(1, 78, 62, true);
       for (let i = 0; i < 18; i++) {
         const ang = (i / 18) * Math.PI * 2 + 0.3;
         const dist = 16 + (i % 5) * 18;
@@ -1270,6 +1355,8 @@
       if (code === "Digit3") castSkill(2);
       if (code === "Digit4") castSkill(3);
       if (code === "KeyE") interactNearby();
+      if (code === "KeyP") openModal("artifact");
+      if (code === "KeyG") openModal("companion");
       if (code === "KeyB") openModal("bag");
       if (code === "KeyC") openModal("alchemy");
       if (code === "KeyQ") openModal("quest");
@@ -1416,14 +1503,14 @@
         setTimeout(() => scene.remove(blast), 260);
 
         enemies.forEach((en) => {
-          if (en.hp > 0 && en.group.position.distanceTo(blast.position) < 5.5) {
+          if (en.hp > 0 && en.group.position.distanceTo(blast.position) < (en.isBoss ? 7.5 : 5.5)) {
             damageEnemy(en, Math.round(st.atk * 1.75));
           }
         });
       } else if (idx === 2) {
-        state.shieldTimer = 6.0;
+        state.shieldTimer = 6.0 + (state.shieldLv - 1) * 1.2;
         shieldMesh.visible = true;
-        addLog("🛡️ Kích hoạt Kim Quang Hộ Thể, giảm sát thương nhận vào trong 6 giây!");
+        addLog("🛡️ Kích hoạt Kim Quang Hộ Thể, giảm sát thương nhận vào!");
       } else if (idx === 3) {
         const upAxis = new THREE.Vector3(0, 1, 0);
         for (let i = -2; i <= 2; i++) {
@@ -1445,25 +1532,31 @@
 
     function damageEnemy(en, dmg) {
       en.hp -= dmg;
-      spawnFloatText(en.group.position.clone().add(new THREE.Vector3(0, 2.3, 0)), `-${dmg}`, "#ff8787");
+      spawnFloatText(en.group.position.clone().add(new THREE.Vector3(0, en.isBoss ? 4.4 : 2.3, 0)), `-${dmg}`, "#ff8787");
       if (en.hp <= 0) {
         en.hp = 0;
         en.group.visible = false;
         state.kills += 1;
         state.stones += en.stones;
+        if (en.isBoss) {
+          state.bag.yeu_dan = (state.bag.yeu_dan || 0) + 3;
+          addLog(`🔥 TRẢM BOSS THÀNH CÔNG! Hạ gục ${en.name}, nhận +${en.xp} Tu Vi, +${en.stones} Linh Thạch và +3 Yêu Đan!`);
+        } else {
+          addLog(`⚔️ Tiêu diệt ${en.name}! Nhận +${en.xp} Tu Vi và +${en.stones} Linh Thạch.`);
+        }
         gainXp(en.xp);
-        addLog(`⚔️ Tiêu diệt ${en.name}! Nhận +${en.xp} Tu Vi và +${en.stones} Linh Thạch.`);
-        spawnFloatText(en.group.position.clone().add(new THREE.Vector3(0, 3.1, 0)), `+${en.xp} Tu Vi`, "#69db7c");
+        spawnFloatText(en.group.position.clone().add(new THREE.Vector3(0, en.isBoss ? 5.2 : 3.1, 0)), `+${en.xp} Tu Vi`, "#69db7c");
 
         setTimeout(() => {
           const ang = Math.random() * Math.PI * 2;
-          const dist = 28 + Math.random() * 65;
-          const nx = Math.cos(ang) * dist;
-          const nz = Math.sin(ang) * dist;
+          const dist = en.isBoss ? 65 : (28 + Math.random() * 65);
+          const nx = en.isBoss ? 78 : Math.cos(ang) * dist;
+          const nz = en.isBoss ? 62 : Math.sin(ang) * dist;
           en.group.position.set(nx, getTerrainHeight(nx, nz), nz);
           en.hp = en.maxHp;
           en.group.visible = true;
-        }, 7000);
+          if (en.isBoss) addLog("🔥 Thượng Cổ Cự Viêm Ma đã tái sinh tại Hỏa Diệm Sơn!");
+        }, en.isBoss ? 14000 : 7000);
       }
     }
 
@@ -1497,11 +1590,92 @@
       backdrop.style.display = "flex";
       body.innerHTML = "";
 
-      if (type === "bag") {
+      if (type === "artifact") {
+        title.textContent = "⚔️ Thăng Cấp Pháp Bảo";
+        const swordCost = state.swordLv * 35;
+        const shieldCost = state.shieldLv * 35;
+
+        const c1 = document.createElement("div");
+        c1.className = "list-card";
+        c1.innerHTML = `
+          <div>
+            <div class="card-name">🗡️ Thanh Vân Phi Kiếm (Cấp ${state.swordLv})</div>
+            <div class="card-desc">Tăng Công kích +11 mỗi cấp, kiếm đeo lưng & phi kiếm to mạnh hơn.</div>
+            <div class="card-desc" style="color:#ffd43b;">Tốn: ${swordCost} Linh Thạch</div>
+          </div>
+          <button class="btn" ${state.stones >= swordCost ? "" : "disabled style='opacity:0.45;cursor:not-allowed;'"}>Thăng Cấp</button>
+        `;
+        c1.querySelector("button").addEventListener("click", () => {
+          if (state.stones < swordCost) return;
+          state.stones -= swordCost;
+          state.swordLv += 1;
+          applyRealmAppearance();
+          addLog(`🗡️ Thanh Vân Phi Kiếm thăng lên Cấp ${state.swordLv}!`);
+          openModal("artifact");
+        });
+
+        const c2 = document.createElement("div");
+        c2.className = "list-card";
+        c2.innerHTML = `
+          <div>
+            <div class="card-name">🛡️ Huyền Vũ Hộ Thân Đỉnh (Cấp ${state.shieldLv})</div>
+            <div class="card-desc">Tăng +45 HP tối đa, +25 MP tối đa, +6 Thủ và kéo dài thời gian Hộ Thể.</div>
+            <div class="card-desc" style="color:#ffd43b;">Tốn: ${shieldCost} Linh Thạch</div>
+          </div>
+          <button class="btn" ${state.stones >= shieldCost ? "" : "disabled style='opacity:0.45;cursor:not-allowed;'"}>Thăng Cấp</button>
+        `;
+        c2.querySelector("button").addEventListener("click", () => {
+          if (state.stones < shieldCost) return;
+          state.stones -= shieldCost;
+          state.shieldLv += 1;
+          const st = getStats();
+          state.hp = Math.min(st.maxHp, state.hp + 45);
+          state.mp = Math.min(st.maxMp, state.mp + 25);
+          addLog(`🛡️ Huyền Vũ Hộ Thân Đỉnh thăng lên Cấp ${state.shieldLv}!`);
+          openModal("artifact");
+        });
+
+        body.appendChild(c1);
+        body.appendChild(c2);
+      } else if (type === "companion") {
+        title.textContent = "🐉 Linh Thú Đồng Hành";
+        COMPANIONS.filter((c) => c.id !== "none").forEach((comp) => {
+          const isOwned = state.companionId === comp.id;
+          const upCost = state.companionLv * 55;
+          const card = document.createElement("div");
+          card.className = "list-card";
+          card.innerHTML = `
+            <div>
+              <div class="card-name">${comp.name} ${isOwned ? `(Đang theo • Cấp ${state.companionLv})` : ""}</div>
+              <div class="card-desc">${comp.desc}</div>
+              <div class="card-desc" style="color:#ffd43b;">${isOwned ? `Tăng cấp tốn: ${upCost} Linh Thạch` : `Chiêu mộ tốn: ${comp.cost} Linh Thạch`}</div>
+            </div>
+            <button class="btn" ${state.stones >= (isOwned ? upCost : comp.cost) ? "" : "disabled style='opacity:0.45;cursor:not-allowed;'"}>
+              ${isOwned ? "Nâng Cấp" : "Triệu Hồi"}
+            </button>
+          `;
+          card.querySelector("button").addEventListener("click", () => {
+            const need = isOwned ? upCost : comp.cost;
+            if (state.stones < need) return;
+            state.stones -= need;
+            if (isOwned) {
+              state.companionLv += 1;
+              addLog(`🐉 ${comp.name} tiến hóa lên Cấp ${state.companionLv}!`);
+            } else {
+              state.companionId = comp.id;
+              state.companionLv = 1;
+              addLog(`🐉 Đã triệu hồi đồng hành ${comp.name} kề vai chiến đấu!`);
+            }
+            applyRealmAppearance();
+            openModal("companion");
+          });
+          body.appendChild(card);
+        });
+      } else if (type === "bag") {
         title.textContent = "🎒 Túi Đồ Tu Tiên";
         const items = [
           { key: "linh_thao", name: "🌿 Linh Thảo", desc: "Dùng để luyện chế đan dược bổ trợ tu vi & hồi phục." },
-          { key: "yeu_dan", name: "🔮 Yêu Đan", desc: "Tinh hoa yêu thú, nguyên liệu luyện đan cao cấp." }
+          { key: "yeu_dan", name: "🔮 Yêu Đan", desc: "Tinh hoa yêu thú & Boss, nguyên liệu luyện đan cao cấp." }
         ];
         items.forEach((it) => {
           const count = state.bag[it.key] || 0;
@@ -1639,8 +1813,18 @@
       const breakBtn = document.getElementById("btn-tribulation");
       breakBtn.style.display = (!isMax && state.xp >= realm.reqXp) ? "block" : "none";
 
+      const bossCard = document.getElementById("boss-card");
+      if (worldBoss && worldBoss.hp > 0 && worldBoss.group.position.distanceTo(playerGroup.position) < 68) {
+        bossCard.style.display = "flex";
+        document.getElementById("boss-name").textContent = worldBoss.name;
+        document.getElementById("boss-hp-bar").style.width = `${(worldBoss.hp / worldBoss.maxHp) * 100}%`;
+        document.getElementById("boss-hp-txt").textContent = `${Math.ceil(worldBoss.hp)}/${worldBoss.maxHp}`;
+      } else {
+        bossCard.style.display = "none";
+      }
+
       const targetCard = document.getElementById("target-card");
-      if (hoveredEnemy && hoveredEnemy.hp > 0) {
+      if (hoveredEnemy && hoveredEnemy.hp > 0 && hoveredEnemy !== worldBoss) {
         targetCard.style.display = "flex";
         document.getElementById("target-name").textContent = hoveredEnemy.name;
         document.getElementById("target-hp-bar").style.width = `${(hoveredEnemy.hp / hoveredEnemy.maxHp) * 100}%`;
@@ -1690,9 +1874,9 @@
 
       enemies.forEach((en) => {
         if (en.hp <= 0) return;
-        miniCtx.fillStyle = "#ff6b6b";
+        miniCtx.fillStyle = en.isBoss ? "#ffa94d" : "#ff6b6b";
         miniCtx.beginPath();
-        miniCtx.arc(cx + en.group.position.x * scale, cy + en.group.position.z * scale, 2.5, 0, Math.PI * 2);
+        miniCtx.arc(cx + en.group.position.x * scale, cy + en.group.position.z * scale, en.isBoss ? 4.5 : 2.5, 0, Math.PI * 2);
         miniCtx.fill();
       });
 
@@ -1794,6 +1978,39 @@
         playerGroup.position.y = groundY;
       }
 
+      // Companion follow & assist attack
+      if (state.companionId !== "none") {
+        companionGroup.visible = true;
+        const sideOffset = new THREE.Vector3(-Math.cos(camYaw) * 2.1, 0, Math.sin(camYaw) * 2.1);
+        const goalPos = playerGroup.position.clone().add(sideOffset);
+        companionGroup.position.x += (goalPos.x - companionGroup.position.x) * Math.min(1, dt * 6);
+        companionGroup.position.z += (goalPos.z - companionGroup.position.z) * Math.min(1, dt * 6);
+        companionGroup.position.y = getTerrainHeight(companionGroup.position.x, companionGroup.position.z) + 0.25;
+        companionGroup.lookAt(playerGroup.position.x, companionGroup.position.y, playerGroup.position.z);
+
+        const cStride = Math.sin(now * 0.015) * 0.35;
+        compLegs.forEach((cl, idx) => { cl.rotation.x = idx % 2 === 0 ? cStride : -cStride; });
+
+        compAttackCd = Math.max(0, compAttackCd - dt);
+        if (compAttackCd <= 0) {
+          const nearEnemy = enemies.find((e) => e.hp > 0 && e.group.position.distanceTo(companionGroup.position) < 18);
+          if (nearEnemy) {
+            compAttackCd = 1.65;
+            const comp = getCompanionData();
+            const cOrigin = companionGroup.position.clone().add(new THREE.Vector3(0, 1.1, 0));
+            const cDir = nearEnemy.group.position.clone().add(new THREE.Vector3(0, 1.2, 0)).sub(cOrigin).normalize();
+            const orbMesh = new THREE.Mesh(
+              new THREE.SphereGeometry(0.28, 8, 8),
+              new THREE.MeshBasicMaterial({ color: comp.color })
+            );
+            orbMesh.position.copy(cOrigin);
+            scene.add(orbMesh);
+            const cDmg = Math.max(10, Math.round((comp.bonusAtk + state.companionLv * 8) * 0.85));
+            projectiles.push({ mesh: orbMesh, vel: cDir.multiplyScalar(34), dmg: cDmg, radius: 1.8, life: 1.1 });
+          }
+        }
+      }
+
       const shoulder = new THREE.Vector3(Math.cos(camYaw) * 0.55, 2.05, -Math.sin(camYaw) * 0.55);
       const lookTarget = playerGroup.position.clone().add(shoulder);
       const horizDist = Math.cos(camPitch) * camDist;
@@ -1822,7 +2039,8 @@
 
         let hit = false;
         for (const en of enemies) {
-          if (en.hp > 0 && en.group.position.distanceTo(p.mesh.position) < p.radius + 1.2) {
+          const hitDist = en.isBoss ? p.radius + 2.8 : p.radius + 1.2;
+          if (en.hp > 0 && en.group.position.distanceTo(p.mesh.position) < hitDist) {
             damageEnemy(en, p.dmg);
             hit = true;
             break;
@@ -1849,11 +2067,14 @@
 
         en.attackCd = Math.max(0, en.attackCd - dt);
         const dist = en.group.position.distanceTo(playerGroup.position);
+        const aggroRange = en.isBoss ? 36 : 24;
+        const stopRange = en.isBoss ? 4.4 : 2.6;
 
-        if (dist < 24 && dist > 2.6) {
+        if (dist < aggroRange && dist > stopRange) {
           const toPlayer = playerGroup.position.clone().sub(en.group.position).setY(0).normalize();
-          en.group.position.x += toPlayer.x * 5.2 * dt;
-          en.group.position.z += toPlayer.z * 5.2 * dt;
+          const moveSpd = en.isBoss ? 6.2 : 5.2;
+          en.group.position.x += toPlayer.x * moveSpd * dt;
+          en.group.position.z += toPlayer.z * moveSpd * dt;
           en.group.position.y = getTerrainHeight(en.group.position.x, en.group.position.z);
           en.group.lookAt(playerGroup.position.x, en.group.position.y, playerGroup.position.z);
 
@@ -1871,8 +2092,9 @@
           }
         }
 
-        if (dist <= 3.1 && en.attackCd <= 0 && !state.flying) {
-          en.attackCd = 1.6;
+        const hitRange = en.isBoss ? 5.4 : 3.1;
+        if (dist <= hitRange && en.attackCd <= 0 && !state.flying) {
+          en.attackCd = en.isBoss ? 1.35 : 1.6;
           if (en.group.userData.arms) {
             en.group.userData.arms.forEach((ar) => { ar.rotation.x = -1.1; });
           }
